@@ -65804,160 +65804,160 @@ MapObj/Dokan.o:
     label:
     - _ZN9DokanInfoC1EPN2al9LiveActorERKNS0_13ActorInitInfoE
     - _ZN9DokanInfoC2EPN2al9LiveActorERKNS0_13ActorInitInfoE
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x256cb0
     size: 164
     label: _ZN5DokanC2EPKc
-    status: NotDecompiled
+    status: Matching
   - offset: 0x256d54
     size: 160
     label: _ZN5DokanC1EPKc
-    status: NotDecompiled
+    status: Matching
   - offset: 0x256df4
     size: 1324
     label: _ZN5Dokan4initERKN2al13ActorInitInfoE
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x257320
     size: 680
     label: _ZN5Dokan18initAfterPlacementEv
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x2575c8
     size: 60
     label: _ZN5Dokan6appearEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x257604
     size: 60
     label: _ZN5Dokan4killEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x257640
     size: 72
     label: _ZN5Dokan7controlEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x257688
     size: 100
     label: _ZN5Dokan10endClippedEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x2576ec
     size: 504
     label: _ZN5Dokan12attackSensorEPN2al9HitSensorES2_
-    status: NotDecompiled
+    status: Matching
   - offset: 0x2578e4
     size: 804
     label: _ZN5Dokan10receiveMsgEPKN2al9SensorMsgEPNS0_9HitSensorES5_
-    status: NotDecompiled
+    status: Matching
   - offset: 0x257c08
     size: 164
     label: _ZN5Dokan11startAppearEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x257cac
     size: 16
     label: _ZN5Dokan14startDisappearEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x257cbc
     size: 24
     label: _ZN5Dokan20tryStartObjectCameraEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x257cd4
     size: 80
     label: _ZN5Dokan18tryEndObjectCameraEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x257d24
     size: 68
     label: _ZN5Dokan21tryStartKeyMoveCameraEv
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x257d68
     size: 36
     label: _ZNK5Dokan18isEndKeyMoveCameraEv
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x257d8c
     size: 16
     label: _ZN5Dokan7exeWaitEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x257d9c
     size: 164
     label: _ZN5Dokan12exeReadyBindEv
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x257e40
     size: 248
     label: _ZN5Dokan5exeInEv
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x257f38
     size: 124
     label: _ZN5Dokan24exeWaitCameraInterpolateEv
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x257fb4
     size: 196
     label: _ZN5Dokan20exeWaitCameraKeyMoveEv
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x258078
     size: 68
     label: _ZN5Dokan13exeWaitAppearEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x2580bc
     size: 300
     label: _ZN5Dokan6exeOutEv
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x2581e8
     size: 168
     label: _ZN5Dokan16exeWaitDisappearEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x258290
     size: 308
     label: _ZN5Dokan9exeAppearEv
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x2583c4
     size: 512
     label: _ZN5Dokan12exeDisappearEv
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x2585c4
     size: 8
     label: _ZNK5Dokan23getActorDimensionKeeperEv
-    status: NotDecompiled
+    status: Matching
     lazy: true
   - offset: 0x2585cc
     size: 8
     label: _ZThn264_NK5Dokan23getActorDimensionKeeperEv
-    status: NotDecompiled
+    status: Matching
     lazy: true
   - offset: 0x2585d4
     size: 8
     label: _ZNK12_GLOBAL__N_117DokanNrvReadyBind7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: Matching
     guess: true
   - offset: 0x2585dc
     size: 8
     label: _ZNK12_GLOBAL__N_117DokanNrvDisappear7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: Matching
     guess: true
   - offset: 0x2585e4
     size: 8
     label: _ZNK12_GLOBAL__N_121DokanNrvWaitDisappear7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: Matching
     guess: true
   - offset: 0x2585ec
     size: 8
     label: _ZNK12_GLOBAL__N_111DokanNrvOut7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: NonMatchingMajor
     guess: true
   - offset: 0x2585f4
     size: 8
     label: _ZNK12_GLOBAL__N_110DokanNrvIn7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: NonMatchingMajor
     guess: true
   - offset: 0x2585fc
     size: 20
     label: _ZNK12_GLOBAL__N_112DokanNrvWait7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: Matching
     guess: true
   - offset: 0x258610
     size: 8
     label: _ZNK12_GLOBAL__N_114DokanNrvAppear7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: Matching
     guess: true
   - offset: 0x258618
     size: 8
     label: _ZNK12_GLOBAL__N_125DokanNrvWaitCameraKeyMove7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: NonMatchingMajor
     guess: true
   - offset: 0x258620
     size: 124
@@ -65967,7 +65967,7 @@ MapObj/Dokan.o:
   - offset: 0x25869c
     size: 72
     label: _ZNK12_GLOBAL__N_118DokanNrvWaitAppear7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: Matching
     guess: true
 MapObj/DokanKoopa.o:
   '.text':
