@@ -28,17 +28,10 @@ enum class DokanType {
 struct DokanInfo {
     DokanInfo(al::LiveActor* parent_, const al::ActorInitInfo& info);
 
-    bool isSpecial2() {
-        return type2 == DokanType::Dokan || type2 == DokanType::DokanCrack;
-    }
+    bool isSpecial2() { return type2 == DokanType::Dokan || type2 == DokanType::DokanCrack; }
 
-    bool isSpecial() {
-        return type == DokanType::Dokan2D || type == DokanType::DokanCrack;
-    }
+    bool isSpecial() { return type == DokanType::Dokan2D || type == DokanType::DokanCrack; }
 
-    bool isOneWay() {
-        return isExitOnly && (type == DokanType::Dokan2D || type == DokanType::DokanCrack);
-    }
 
     al::LiveActor* parent;
     DokanType type2;
@@ -88,6 +81,14 @@ public:
     DokanInfo* getInfo() const { return mInfo; }
 
     bool isUseStartCamera() const { return mIsUseStartCamera; }
+
+    al::KeyMoveCameraObj* getKeyMoveCamera() const {
+        if (mKeyMoveCameraObj)
+            return mKeyMoveCameraObj;
+        if (mDestinationPipe)
+            return mDestinationPipe->mKeyMoveCameraObj;
+        return nullptr;
+    }
 
 private:
     Dokan* mDestinationPipe = nullptr;

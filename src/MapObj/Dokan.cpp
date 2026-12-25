@@ -41,7 +41,7 @@ NERVE_IMPL(Dokan, Disappear);
 
 NERVES_MAKE_NOSTRUCT(Dokan, Appear);
 NERVES_MAKE_STRUCT(Dokan, ReadyBind, Disappear, WaitDisappear, Out, In, Wait, WaitCameraKeyMove,
-                   WaitAppear);
+                   WaitCameraInterpolate, WaitAppear);
 }  // namespace
 
 DokanInfo::DokanInfo(al::LiveActor* dokan, const al::ActorInitInfo& info) : parent(dokan) {
@@ -134,7 +134,7 @@ void Dokan::init(const al::ActorInitInfo& info) {
 
     mPuppetController = new DokanPuppetController(this);
 
-    if (!mInfo->isOneWay())
+    if (!mDestinationPipe->getInfo()->isExitOnly || !mDestinationPipe->getInfo()->isSpecial())
         if (mDestinationPipe)
             makeActorDead();
         else
@@ -208,8 +208,7 @@ void Dokan::initAfterPlacement() {
                     uVar1 = al::isNear(upDir.dot(up), -1.0f, 0.1f);
             }
 
-            if (mInfo->isSpecial2() &&
-                rs::get2DAreaSurfaceDistance(areaObj) > 1.0f) {
+            if (mInfo->isSpecial2() && rs::get2DAreaSurfaceDistance(areaObj) > 1.0f) {
                 sead::Vector3f lockDir;
                 rs::calc2DAreaLockDir(&lockDir, areaObj, al::getTrans(this));
 
@@ -399,19 +398,15 @@ void Dokan::tryEndObjectCamera() {
 }
 
 bool Dokan::tryStartKeyMoveCamera() {
-    if (mKeyMoveCameraObj) {
-        mKeyMoveCameraObj->appear();
+    if (getKeyMoveCamera()) {
+        getKeyMoveCamera()->appear();
         return true;
     }
-    mDestinationPipe->appear();
     return false;
 }
 
 bool Dokan::isEndKeyMoveCamera() const {
-    if (mKeyMoveCameraObj)
-        return al::isDead(mKeyMoveCameraObj);
-
-    return al::isDead(mDestinationPipe);
+    return al::isDead(getKeyMoveCamera());
 }
 
 void Dokan::exeWait() {
@@ -427,6 +422,7 @@ void Dokan::exeReadyBind() {
         if (al::isStep(this, 50) && !rs::isPlayerHack(this) && mInfo->type == DokanType::Dokan)
             rs::tryAppearObjectTutorial(this, "Dokan");
         mIsTutorial = false;
+        return;
     }
 
     if (mInfo->type == DokanType::Dokan)
@@ -441,10 +437,11 @@ void Dokan::exeWaitCameraInterpolate() {
     if (al::isActiveCameraInterpole(this, 0))
         return;
 
-    if (!mDestinationPipe->getInfo()->isOneWay()) {
+    if (mDestinationPipe->getInfo()->isExitOnly && !mDestinationPipe->getInfo()->isSpecial()) {
         mDestinationPipe->startAppear();
         al::setNerve(this, &NrvDokan.WaitAppear);
     } else {
+
         al::setNerve(this, &NrvDokan.Out);
     }
 }
