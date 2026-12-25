@@ -65880,7 +65880,7 @@ MapObj/Dokan.o:
   - offset: 0x257e40
     size: 248
     label: _ZN5Dokan5exeInEv
-    status: NonMatchingMajor
+    status: Matching
   - offset: 0x257f38
     size: 124
     label: _ZN5Dokan24exeWaitCameraInterpolateEv
@@ -65888,7 +65888,7 @@ MapObj/Dokan.o:
   - offset: 0x257fb4
     size: 196
     label: _ZN5Dokan20exeWaitCameraKeyMoveEv
-    status: NonMatchingMajor
+    status: Matching
   - offset: 0x258078
     size: 68
     label: _ZN5Dokan13exeWaitAppearEv
@@ -65896,7 +65896,7 @@ MapObj/Dokan.o:
   - offset: 0x2580bc
     size: 300
     label: _ZN5Dokan6exeOutEv
-    status: NonMatchingMajor
+    status: Matching
   - offset: 0x2581e8
     size: 168
     label: _ZN5Dokan16exeWaitDisappearEv
@@ -65937,12 +65937,12 @@ MapObj/Dokan.o:
   - offset: 0x2585ec
     size: 8
     label: _ZNK12_GLOBAL__N_111DokanNrvOut7executeEPN2al11NerveKeeperE
-    status: NonMatchingMajor
+    status: Matching
     guess: true
   - offset: 0x2585f4
     size: 8
     label: _ZNK12_GLOBAL__N_110DokanNrvIn7executeEPN2al11NerveKeeperE
-    status: NonMatchingMajor
+    status: Matching
     guess: true
   - offset: 0x2585fc
     size: 20
@@ -65957,7 +65957,7 @@ MapObj/Dokan.o:
   - offset: 0x258618
     size: 8
     label: _ZNK12_GLOBAL__N_125DokanNrvWaitCameraKeyMove7executeEPN2al11NerveKeeperE
-    status: NonMatchingMajor
+    status: Matching
     guess: true
   - offset: 0x258620
     size: 124

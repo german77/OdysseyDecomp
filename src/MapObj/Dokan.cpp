@@ -18,6 +18,7 @@
 #include "Library/Obj/PartsFunction.h"
 #include "Library/Placement/PlacementFunction.h"
 #include "Library/Shadow/ActorShadowUtil.h"
+#include "Library/Stage/StageSwitchUtil.h"
 
 #include "MapObj/DokanPuppetController.h"
 #include "System/GameDataUtil.h"
@@ -431,7 +432,31 @@ void Dokan::exeReadyBind() {
     al::setNerve(this, &NrvDokan.Wait);
 }
 
-void Dokan::exeIn() {}
+void Dokan::exeIn() {
+    if (mIsUseStartCamera && al::isActiveCamera(mObjectCamera))
+        al::endCamera(this, mObjectCamera, -1, false);
+
+    if (!mPuppetController->get_a0())
+        return;
+
+    if (mDestinationPipe->mIsUseStartCamera)
+        al::invalidateEndEntranceCamera(this);
+
+    if (tryStartKeyMoveCamera()) {
+        al::setNerve(this, &NrvDokan.WaitCameraKeyMove);
+        return;
+    }
+
+    mPuppetController->warp();
+
+    if (mIsCameraInterpolate)
+        al::startCameraInterpole(this, 0, -1);
+    else
+        al::requestCancelCameraInterpole(this, 0);
+
+    mDestinationPipe->tryStartObjectCamera();
+    al::setNerve(this, &NrvDokan.WaitCameraInterpolate);
+}
 
 void Dokan::exeWaitCameraInterpolate() {
     if (al::isActiveCameraInterpole(this, 0))
@@ -441,19 +466,57 @@ void Dokan::exeWaitCameraInterpolate() {
         mDestinationPipe->startAppear();
         al::setNerve(this, &NrvDokan.WaitAppear);
     } else {
-
         al::setNerve(this, &NrvDokan.Out);
     }
 }
 
-void Dokan::exeWaitCameraKeyMove() {}
+void Dokan::exeWaitCameraKeyMove() {
+    if (al::isStep(this, 30))
+        mPuppetController->warp();
+
+    if (isEndKeyMoveCamera()) {
+        mPuppetController->warp();
+        mDestinationPipe->tryStartObjectCamera();
+
+        if (mDestinationPipe->getInfo()->isExitOnly && !mDestinationPipe->getInfo()->isSpecial()) {
+            mDestinationPipe->startAppear();
+            al::setNerve(this, &NrvDokan.WaitAppear);
+        } else {
+            al::setNerve(this, &NrvDokan.Out);
+        }
+    }
+}
 
 void Dokan::exeWaitAppear() {
     if (al::isGreaterEqualStep(this, 50))
         al::setNerve(this, &NrvDokan.Out);
 }
 
-void Dokan::exeOut() {}
+void Dokan::exeOut() {
+    if (al::isFirstStep(this)) {
+        mPuppetController->out();
+        al::tryOnStageSwitch(mDestinationPipe, "SwitchOutOn");
+    }
+
+    mIs160 = mIs161;
+    mIs161 = false;
+
+    if (!mPuppetController->get_a1())
+        return;
+
+    al::tryOffStageSwitch(mDestinationPipe, "SwitchOutOn");
+    if (mDestinationPipe->getInfo()->isExitOnly && !mDestinationPipe->getInfo()->isSpecial()) {
+        al::setNerve(this, &NrvDokan.WaitDisappear);
+        return;
+    }
+
+    if (al::isGreaterEqualStep(this, mInfo->isMoon ? 120 : 85)) {
+        al::validateClipping(this);
+        mDestinationPipe->tryEndObjectCamera();
+        al::validateEndEntranceCamera(this);
+        al::setNerve(this, &NrvDokan.Wait);
+    }
+}
 
 void Dokan::exeWaitDisappear() {
     if (!al::isGreaterEqualStep(this, 30))
@@ -521,10 +584,8 @@ void Dokan::exeDisappear() {
     if (mInfo->type2 == DokanType::Dokan2D && al::isStep(this, 18) && mCollisionObj)
         mCollisionObj->kill();
 
-    if (al::isActionEnd(this) && mObjectCamera && !mIsUseStartCamera &&
-        al::isActiveCamera(mObjectCamera)) {
-        al::endCamera(this, mObjectCamera, -1, false);
-    }
+    if (al::isActionEnd(this))
+        tryEndObjectCamera();
 
     if (al::isGreaterEqualStep(this, 40)) {
         if (mCollisionObj)

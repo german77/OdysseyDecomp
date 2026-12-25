@@ -1,6 +1,7 @@
 #pragma once
 
 #include <basis/seadTypes.h>
+#include <math/seadMatrix.h>
 
 #include "Library/Nerve/NerveStateBase.h"
 
@@ -18,8 +19,9 @@ public:
     DokanPuppetController(al::LiveActor*);
 
     bool judgeMsgBindStart(al::HitSensor*, al::HitSensor*, const al::LiveActor*, const DokanInfo*);
-    void startBind(al::HitSensor* other, al::HitSensor* self, const al::LiveActor* originDokan, const al::LiveActor* destinationDokan,
-                   const DokanInfo* originInfo, const DokanInfo* destinationInfo, bool, bool);
+    void startBind(al::HitSensor* other, al::HitSensor* self, const al::LiveActor* originDokan,
+                   const al::LiveActor* destinationDokan, const DokanInfo* originInfo,
+                   const DokanInfo* destinationInfo, bool, bool);
     void warp();
     void calcMoveMtxUp();
     void calcMoveMtxSide();
@@ -36,13 +38,22 @@ public:
 
     IUsePlayerPuppet* getPlayerPuppet() const { return mPlayerPuppet; }
 
+    bool get_a0() const { return _a0; }
+
+    bool get_a1() const { return _a1; }
+
 private:
     IUsePlayerPuppet* mPlayerPuppet;
     Dokan* mOriginDokan;
     Dokan* mDestinationDokan;
     DokanInfo* mOriginInfo;
     DokanInfo* mDestinationInfo;
-    char filler[0x68];
+    sead::Matrix34f _40;
+    sead::Matrix34f _70;
+    bool _a0;
+    bool _a1;
+    bool _a2;
+    bool _a3;
 };
 
 static_assert(sizeof(DokanPuppetController) == 0xa8);
