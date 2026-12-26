@@ -102,17 +102,21 @@ DokanInfo::DokanInfo(al::LiveActor* dokan, const al::ActorInitInfo& info) : pare
 Dokan::Dokan(const char* name) : al::LiveActor(name) {}
 
 void Dokan::init(const al::ActorInitInfo& info) {
-    if (al::isObjectName(info, "Dokan") && !al::isObjectName(info, "DokanKoopa")) {
-        bool is2d = false;
+    if (al::isObjectName(info, "Dokan") || al::isObjectName(info, "DokanKoopa")) {
+        DokanType dstType = DokanType::Dokan;
         if (al::calcLinkChildNum(info, "DstDokan") >= 1)
-            is2d = al::isEqualString(al::getLinksActorObjectName(info, "DstDokan", 0), "Dokan2D");
+            dstType =
+                al::isEqualString(al::getLinksActorObjectName(info, "DstDokan", 0), "Dokan2D") ?
+                    DokanType::Dokan2D :
+                    DokanType::Dokan;
 
-        if (!mDestinationPipe)
-            if (is2d)
+        if (mDestinationDokan)
+            if (dstType == DokanType::Dokan &&
+                mDestinationDokan->getInfo()->type != DokanType::Dokan2D)
                 al::initActorWithArchiveName(this, info, "DokanChange2D", nullptr);
             else
                 al::initMapPartsActor(this, info, nullptr);
-        else if (!is2d && mDestinationPipe->getInfo()->type != DokanType::Dokan2D)
+        else if (dstType == DokanType::Dokan)
             al::initMapPartsActor(this, info, nullptr);
         else
             al::initActorWithArchiveName(this, info, "DokanChange2D", nullptr);
@@ -126,8 +130,9 @@ void Dokan::init(const al::ActorInitInfo& info) {
     if (al::calcLinkChildNum(info, "DstDokan") > 0) {
         Dokan* dstPipe = new Dokan(al::getLinksActorDisplayName(info, "DstDokan", 0));
 
-        al::initLinksActor(this, info, "DstDokan", 0);
-        mDestinationPipe = dstPipe;
+        dstPipe->mDestinationDokan = this;
+        al::initLinksActor(dstPipe, info, "DstDokan", 0);
+        mDestinationDokan = dstPipe;
     }
 
     al::tryGetArg(&mIsCannotIn, info, "IsCannotIn");
@@ -154,6 +159,7 @@ void Dokan::init(const al::ActorInitInfo& info) {
             makeActorDead();
             return;
         }
+
         bool isNoSnap = false;
         al::tryGetArg(&isNoSnap, info, "IsNoSnap");
         if (!isNoSnap)
@@ -165,8 +171,8 @@ void Dokan::init(const al::ActorInitInfo& info) {
 
     mPuppetController = new DokanPuppetController(this);
 
-    if (!mDestinationPipe->getInfo()->isExitOnly || !mDestinationPipe->getInfo()->isSpecial())
-        if (mDestinationPipe)
+    if (mInfo->isExitOnly && !mInfo->isSpecial())
+        if (mDestinationDokan)
             makeActorDead();
         else
             makeActorAlive();
@@ -193,11 +199,13 @@ void Dokan::init(const al::ActorInitInfo& info) {
 
     if (mInfo->type == DokanType::Dokan) {
         const char* modelName = al::getModelName(this);
-        bool isDokanMoon = al::isEqualString(modelName, "DokanMoon");
 
-        mCollisionObj =
-            al::createCollisionObj(this, info, modelName, al::getHitSensor(this, "Body"),
-                                   isDokanMoon ? "Dokan" : modelName, nullptr);
+        if (al::isEqualString(modelName, "DokanMoon"))
+            mCollisionObj = al::createCollisionObj(
+                this, info, modelName, al::getHitSensor(this, "Body"), modelName, nullptr);
+        else
+            mCollisionObj = al::createCollisionObj(
+                this, info, modelName, al::getHitSensor(this, "Body"), "Dokan", nullptr);
 
         if (al::isDead(this))
             mCollisionObj->makeActorDead();
@@ -381,8 +389,8 @@ bool Dokan::receiveMsg(const al::SensorMsg* message, al::HitSensor* other, al::H
     if (al::isMsgBindInit(message)) {
         if (mInfo->type == DokanType::Dokan)
             rs::tryCloseObjectTutorial(this, "Dokan");
-        mPuppetController->startBind(other, self, this, mDestinationPipe, mInfo,
-                                     mDestinationPipe->getInfo(), mIs160 || mIs161,
+        mPuppetController->startBind(other, self, this, mDestinationDokan, mInfo,
+                                     mDestinationDokan->getInfo(), mIs160 || mIs161,
                                      mIs162 || mIs163);
         al::invalidateClipping(this);
         al::setNerve(this, &NrvDokan.In);
@@ -469,7 +477,7 @@ void Dokan::exeIn() {
     if (!mPuppetController->get_a0())
         return;
 
-    if (mDestinationPipe->mIsUseStartCamera)
+    if (mDestinationDokan->mIsUseStartCamera)
         al::invalidateEndEntranceCamera(this);
 
     if (tryStartKeyMoveCamera()) {
@@ -484,7 +492,7 @@ void Dokan::exeIn() {
     else
         al::requestCancelCameraInterpole(this, 0);
 
-    mDestinationPipe->tryStartObjectCamera();
+    mDestinationDokan->tryStartObjectCamera();
     al::setNerve(this, &NrvDokan.WaitCameraInterpolate);
 }
 
@@ -492,8 +500,8 @@ void Dokan::exeWaitCameraInterpolate() {
     if (al::isActiveCameraInterpole(this, 0))
         return;
 
-    if (mDestinationPipe->getInfo()->isExitOnly && !mDestinationPipe->getInfo()->isSpecial()) {
-        mDestinationPipe->startAppear();
+    if (mDestinationDokan->getInfo()->isExitOnly && !mDestinationDokan->getInfo()->isSpecial()) {
+        mDestinationDokan->startAppear();
         al::setNerve(this, &NrvDokan.WaitAppear);
     } else {
         al::setNerve(this, &NrvDokan.Out);
@@ -506,10 +514,10 @@ void Dokan::exeWaitCameraKeyMove() {
 
     if (isEndKeyMoveCamera()) {
         mPuppetController->warp();
-        mDestinationPipe->tryStartObjectCamera();
+        mDestinationDokan->tryStartObjectCamera();
 
-        if (mDestinationPipe->getInfo()->isExitOnly && !mDestinationPipe->getInfo()->isSpecial()) {
-            mDestinationPipe->startAppear();
+        if (mDestinationDokan->getInfo()->isExitOnly && !mDestinationDokan->getInfo()->isSpecial()) {
+            mDestinationDokan->startAppear();
             al::setNerve(this, &NrvDokan.WaitAppear);
         } else {
             al::setNerve(this, &NrvDokan.Out);
@@ -525,7 +533,7 @@ void Dokan::exeWaitAppear() {
 void Dokan::exeOut() {
     if (al::isFirstStep(this)) {
         mPuppetController->out();
-        al::tryOnStageSwitch(mDestinationPipe, "SwitchOutOn");
+        al::tryOnStageSwitch(mDestinationDokan, "SwitchOutOn");
     }
 
     mIs160 = mIs161;
@@ -534,15 +542,15 @@ void Dokan::exeOut() {
     if (!mPuppetController->get_a1())
         return;
 
-    al::tryOffStageSwitch(mDestinationPipe, "SwitchOutOn");
-    if (mDestinationPipe->getInfo()->isExitOnly && !mDestinationPipe->getInfo()->isSpecial()) {
+    al::tryOffStageSwitch(mDestinationDokan, "SwitchOutOn");
+    if (mDestinationDokan->getInfo()->isExitOnly && !mDestinationDokan->getInfo()->isSpecial()) {
         al::setNerve(this, &NrvDokan.WaitDisappear);
         return;
     }
 
     if (al::isGreaterEqualStep(this, mInfo->isMoon ? 120 : 85)) {
         al::validateClipping(this);
-        mDestinationPipe->tryEndObjectCamera();
+        mDestinationDokan->tryEndObjectCamera();
         al::validateEndEntranceCamera(this);
         al::setNerve(this, &NrvDokan.Wait);
     }
@@ -553,9 +561,9 @@ void Dokan::exeWaitDisappear() {
         return;
 
     if (al::isStep(this, 30))
-        al::setNerve(mDestinationPipe, &NrvDokan.Disappear);
+        al::setNerve(mDestinationDokan, &NrvDokan.Disappear);
 
-    if (mDestinationPipe->isUseStartCamera() && al::isLessStep(this, mInfo->isMoon ? 120 : 85))
+    if (mDestinationDokan->isUseStartCamera() && al::isLessStep(this, mInfo->isMoon ? 120 : 85))
         return;
 
     al::validateEndEntranceCamera(this);

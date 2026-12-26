@@ -85,13 +85,13 @@ public:
     al::KeyMoveCameraObj* getKeyMoveCamera() const {
         if (mKeyMoveCameraObj)
             return mKeyMoveCameraObj;
-        if (mDestinationPipe)
-            return mDestinationPipe->mKeyMoveCameraObj;
+        if (mDestinationDokan)
+            return mDestinationDokan->mKeyMoveCameraObj;
         return nullptr;
     }
 
 private:
-    Dokan* mDestinationPipe = nullptr;
+    Dokan* mDestinationDokan = nullptr;
     DokanInfo* mInfo = nullptr;
     DokanPuppetController* mPuppetController = nullptr;
     ActorDimensionKeeper* mDimensionKeeper = nullptr;

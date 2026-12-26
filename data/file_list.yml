@@ -66062,107 +66062,107 @@ MapObj/DokanMaze.o:
   - offset: 0x259460
     size: 172
     label: _ZN9DokanMazeC2EPKc
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x25950c
     size: 168
     label: _ZN9DokanMazeC1EPKc
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x2595b4
     size: 564
     label: _ZN9DokanMaze4initERKN2al13ActorInitInfoE
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x2597e8
     size: 28
     label: _ZN9DokanMaze18initAfterPlacementEv
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x259804
     size: 60
     label: _ZN9DokanMaze6appearEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x259840
     size: 60
     label: _ZN9DokanMaze4killEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x25987c
     size: 72
     label: _ZN9DokanMaze7controlEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x2598c4
     size: 100
     label: _ZN9DokanMaze10endClippedEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x259928
     size: 504
     label: _ZN9DokanMaze12attackSensorEPN2al9HitSensorES2_
-    status: NotDecompiled
+    status: Matching
   - offset: 0x259b20
     size: 788
     label: _ZN9DokanMaze10receiveMsgEPKN2al9SensorMsgEPNS0_9HitSensorES5_
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x259e34
     size: 168
     label: _ZN9DokanMaze11startAppearEv
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x259edc
     size: 16
     label: _ZN9DokanMaze14startDisappearEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x259eec
     size: 24
     label: _ZN9DokanMaze20tryStartObjectCameraEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x259f04
     size: 80
     label: _ZN9DokanMaze18tryEndObjectCameraEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x259f54
     size: 68
     label: _ZN9DokanMaze21tryStartKeyMoveCameraEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x259f98
     size: 36
     label: _ZNK9DokanMaze18isEndKeyMoveCameraEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x259fbc
     size: 16
     label: _ZN9DokanMaze7exeWaitEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x259fcc
     size: 164
     label: _ZN9DokanMaze12exeReadyBindEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x25a070
     size: 248
     label: _ZN9DokanMaze5exeInEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x25a168
     size: 76
     label: _ZN9DokanMaze24exeWaitCameraInterpolateEv
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x25a1b4
     size: 148
     label: _ZN9DokanMaze20exeWaitCameraKeyMoveEv
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x25a248
     size: 68
     label: _ZN9DokanMaze13exeWaitAppearEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x25a28c
     size: 152
     label: _ZN9DokanMaze6exeOutEv
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x25a324
     size: 168
     label: _ZN9DokanMaze16exeWaitDisappearEv
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x25a3cc
     size: 300
     label: _ZN9DokanMaze9exeAppearEv
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x25a4f8
     size: 512
     label: _ZN9DokanMaze12exeDisappearEv
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x25a6f8
     size: 12
     label: _ZN9DokanMaze13isAppearStartEv
@@ -66174,12 +66174,12 @@ MapObj/DokanMaze.o:
   - offset: 0x25a710
     size: 8
     label: _ZNK9DokanMaze23getActorDimensionKeeperEv
-    status: NotDecompiled
+    status: Matching
     lazy: true
   - offset: 0x25a718
     size: 8
     label: _ZThn264_NK9DokanMaze23getActorDimensionKeeperEv
-    status: NotDecompiled
+    status: Matching
     lazy: true
   - offset: 0x25a720
     size: 8
