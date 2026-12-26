@@ -65804,7 +65804,7 @@ MapObj/Dokan.o:
     label:
     - _ZN9DokanInfoC1EPN2al9LiveActorERKNS0_13ActorInitInfoE
     - _ZN9DokanInfoC2EPN2al9LiveActorERKNS0_13ActorInitInfoE
-    status: NonMatchingMajor
+    status: Matching
   - offset: 0x256cb0
     size: 164
     label: _ZN5DokanC2EPKc

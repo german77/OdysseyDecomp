@@ -57,12 +57,42 @@ DokanInfo::DokanInfo(al::LiveActor* dokan, const al::ActorInitInfo& info) : pare
 
     al::tryGetArg(&isMoon, info, "IsMoon");
 
-    if (type == DokanType::Dokan2D) {
-        if (!rs::isIn2DArea(parent, nullptr, nullptr) || type != DokanType::Dokan2D ||
-            !rs::isIn2DArea(parent, nullptr, nullptr)) {
-            if (rs::isInvalidChangeStage(parent))
-                isInvalid = true;
+    switch (type) {
+    case DokanType::Dokan: {
+        sead::Vector3f upDir = {0.0f, 0.0f, 0.0f};
+        sead::Vector3f gravity = al::getGravity(dokan);
+        al::calcUpDir(&upDir, dokan);
+        f32 dot = gravity.dot(upDir);
+
+        if (al::isNear(dot, -1.0f))
+            type2 = DokanType::Dokan;
+        else if (al::isNear(dot, 0.0f))
+            type2 = DokanType::Dokan2D;
+        else if (al::isNear(dot, 1.0f))
+            type2 = DokanType::DokanCrack;
+        break;
+    }
+    case DokanType::Dokan2D:
+        if (!rs::isIn2DArea(parent, nullptr, nullptr))
+            break;
+
+        if (type == DokanType::Dokan2D && rs::isIn2DArea(parent, nullptr, nullptr)) {
+            sead::Vector3f upDir = {0.0f, 0.0f, 0.0f};
+            sead::Vector3f gravity = {0.0f, 0.0f, 0.0f};
+            al::AreaObj* areaObj = rs::tryFind2DAreaObj(parent, nullptr, nullptr);
+            if (!rs::calc2DAreaGravity(&gravity, areaObj, al::getTrans(parent)))
+                gravity = al::getGravity(parent);
+            al::calcUpDir(&upDir, parent);
+            f32 dot = upDir.dot(gravity);
+
+            if (al::isNear(dot, -1.0f, 0.1f))
+                type2 = DokanType::Dokan;
+            else if (al::isNear(dot, 0.0f, 0.1f))
+                type2 = DokanType::Dokan2D;
+            else if (al::isNear(dot, 1.0f, 0.1f))
+                type2 = DokanType::DokanCrack;
         }
+        break;
     }
 
     if (rs::isInvalidChangeStage(parent))

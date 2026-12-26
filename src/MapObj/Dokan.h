@@ -34,13 +34,13 @@ struct DokanInfo {
 
 
     al::LiveActor* parent;
-    DokanType type2;
-    DokanType type;
-    s32 unk;
-    bool isExitOnly;
-    bool c;
-    bool isMoon;
-    bool isInvalid;
+    DokanType type2=DokanType::Dokan;
+    DokanType type=DokanType::Dokan;
+    DokanType type3=DokanType::Dokan;
+    bool isExitOnly=false;
+    bool c=false;
+    bool isMoon=false;
+    bool isInvalid=false;
 };
 
 static_assert(sizeof(DokanInfo) == 0x18);
