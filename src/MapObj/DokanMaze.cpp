@@ -30,102 +30,34 @@
 #include "Util/SensorMsgFunction.h"
 
 namespace {
-NERVE_IMPL(Dokan, Wait);
-NERVE_IMPL(Dokan, ReadyBind);
-NERVE_IMPL(Dokan, In);
-NERVE_IMPL(Dokan, WaitCameraInterpolate);
-NERVE_IMPL(Dokan, WaitCameraKeyMove);
-NERVE_IMPL(Dokan, WaitAppear);
-NERVE_IMPL(Dokan, Out);
-NERVE_IMPL(Dokan, WaitDisappear);
-NERVE_IMPL(Dokan, Appear);
-NERVE_IMPL(Dokan, Disappear);
+NERVE_IMPL(DokanMaze, Wait);
+NERVE_IMPL(DokanMaze, ReadyBind);
+NERVE_IMPL(DokanMaze, In);
+NERVE_IMPL(DokanMaze, WaitCameraInterpolate);
+NERVE_IMPL(DokanMaze, WaitCameraKeyMove);
+NERVE_IMPL(DokanMaze, WaitAppear);
+NERVE_IMPL(DokanMaze, Out);
+NERVE_IMPL(DokanMaze, WaitDisappear);
+NERVE_IMPL(DokanMaze, Appear);
+NERVE_IMPL(DokanMaze, Disappear);
 
-NERVES_MAKE_NOSTRUCT(Dokan, Appear);
-NERVES_MAKE_STRUCT(Dokan, ReadyBind, Disappear, WaitDisappear, Out, In, Wait, WaitCameraKeyMove,
-                   WaitCameraInterpolate, WaitAppear);
+NERVES_MAKE_NOSTRUCT(DokanMaze, Appear, WaitAppear);
+NERVES_MAKE_STRUCT(DokanMaze, ReadyBind, Disappear, WaitDisappear, Out, In, Wait, WaitCameraKeyMove,
+                   WaitCameraInterpolate);
 }  // namespace
-
 
 DokanMaze::DokanMaze(const char* name) : al::LiveActor(name) {}
 
 void DokanMaze::init(const al::ActorInitInfo& info) {
-    if (al::isObjectName(info, "Dokan") || al::isObjectName(info, "DokanKoopa")) {
-        DokanType dstType = DokanType::Dokan;
-        if (al::calcLinkChildNum(info, "DstDokan") >= 1)
-            dstType =
-                al::isEqualString(al::getLinksActorObjectName(info, "DstDokan", 0), "Dokan2D") ?
-                    DokanType::Dokan2D :
-                    DokanType::Dokan;
-
-        if (mDestinationDokan)
-            if (dstType == DokanType::Dokan &&
-                mDestinationDokan->getInfo()->type != DokanType::Dokan2D)
-                al::initActorWithArchiveName(this, info, "DokanChange2D", nullptr);
-            else
-                al::initMapPartsActor(this, info, nullptr);
-        else if (dstType == DokanType::Dokan)
-            al::initMapPartsActor(this, info, nullptr);
-        else
-            al::initActorWithArchiveName(this, info, "DokanChange2D", nullptr);
-    } else {
-        al::initMapPartsActor(this, info, nullptr);
-    }
-
+    al::initActorWithArchiveName(this, info, "Dokan", nullptr);
     mInfo = new DokanInfo(this, info);
-    al::tryGetArg(&mIsCameraInterpolate, info, "CameraInterpolate");
-
-    if (al::calcLinkChildNum(info, "DstDokan") > 0) {
-        DokanMaze* dstPipe = new DokanMaze(al::getLinksActorDisplayName(info, "DstDokan", 0));
-
-        dstPipe->mDestinationDokan = this;
-        al::initLinksActor(dstPipe, info, "DstDokan", 0);
-        mDestinationDokan = dstPipe;
-    }
-
-    al::tryGetArg(&mIsCannotIn, info, "IsCannotIn");
-
-    bool isUseObjectCamera = false;
-    al::tryGetArg(&isUseObjectCamera, info, "IsUseObjectCamera");
-    bool isUseStartCamera = false;
-    al::tryGetArg(&isUseStartCamera, info, "IsUseStartCamera");
-
-    if (isUseObjectCamera) {
-        mObjectCamera = al::initObjectCamera(this, info, nullptr, nullptr);
-    } else if (isUseStartCamera) {
-        mIsUseStartCamera = true;
-        mObjectCamera = al::initEntranceCamera(this, al::getPlacementInfo(info), nullptr);
-    }
-
-    al::initNerve(this, &NrvDokan.ReadyBind, 0);
-
-    if (mInfo->type == DokanType::Dokan2D) {
-        mDimensionKeeper = rs::createDimensionKeeper(this);
-        rs::updateDimensionKeeper(mDimensionKeeper);
-
-        if (!rs::isIn2DArea(this)) {
-            makeActorDead();
-            return;
-        }
-
-        bool isNoSnap = false;
-        al::tryGetArg(&isNoSnap, info, "IsNoSnap");
-        if (!isNoSnap)
-            rs::snap2DParallelizeFront(this, this, 500.0f);
-    }
-
+    mIsUseStartCamera = true;
+    mObjectCamera = al::initEntranceCamera(this, al::getPlacementInfo(info), nullptr);
+    al::initNerve(this, &NrvDokanMaze.ReadyBind, 0);
     mMtxConnector = al::tryCreateMtxConnector(this, info);
-    mKeyMoveCameraObj = al::tryCreateLinksKeyMoveCameraObjWithInterpole(info, "KeyMoveCameraObj");
-
+    mKeyMoveCameraObj = al::tryCreateLinksKeyMoveCameraObj(info, "KeyMoveCameraObj");
     mPuppetController = new DokanPuppetController(this);
-
-    if (mInfo->isExitOnly && !mInfo->isSpecial())
-        if (mDestinationDokan)
-            makeActorDead();
-        else
-            makeActorAlive();
-    else
-        al::trySyncStageSwitchAppear(this);
+    makeActorDead();
 
     if (al::isExistShadowMask(this, "Body")) {
         al::calcShadowMaskSize(&mShadowMask, this, "Body");
@@ -139,11 +71,6 @@ void DokanMaze::init(const al::ActorInitInfo& info) {
         al::setShadowMaskSize(this, "Body", sead::Vector3f::zero);
         al::hideShadowMask(this, "Body");
     }
-
-    bool isNoShadow = false;
-    al::tryGetArg(&isNoShadow, info, "IsNoShadow");
-    if (isNoShadow && al::isExistShadowMask(this, "遮蔽影"))
-        al::invalidateShadowMask(this, "遮蔽影");
 
     if (mInfo->type == DokanType::Dokan) {
         const char* modelName = al::getModelName(this);
@@ -168,45 +95,6 @@ void DokanMaze::init(const al::ActorInitInfo& info) {
 }
 
 void DokanMaze::initAfterPlacement() {
-    if (mInfo->type == DokanType::Dokan2D) {
-        u32 uVar1 = false;
-        al::AreaObj* areaObj = rs::tryFind2DAreaObj(this, nullptr, nullptr);
-        if (areaObj) {
-            sead::Vector3f up = -al::getGravity(this);
-            sead::Vector3f gravity2d;
-
-            if (!rs::calc2DAreaGravity(&gravity2d, areaObj, al::getTrans(this)))
-                gravity2d = al::getGravity(this);
-
-            if (al::isNearZero(up.dot(gravity2d), 0.1f))
-                up = -gravity2d;
-
-            if (mInfo->type2 == DokanType::Dokan2D) {
-                sead::Vector3f sideDir;
-                al::calcSideDir(&sideDir, this);
-                al::parallelizeVec(&sideDir, up, sideDir);
-                if (al::tryNormalizeOrZero(&sideDir))
-                    uVar1 = al::isNear(sideDir.dot(up), 1.0f, 0.1f);
-            } else {
-                sead::Vector3f upDir;
-                al::calcUpDir(&upDir, this);
-                al::parallelizeVec(&upDir, up, upDir);
-                if (al::tryNormalizeOrDirZ(&upDir))
-                    uVar1 = al::isNear(upDir.dot(up), -1.0f, 0.1f);
-            }
-
-            if (mInfo->isSpecial2() && rs::get2DAreaSurfaceDistance(areaObj) > 1.0f) {
-                sead::Vector3f lockDir;
-                rs::calc2DAreaLockDir(&lockDir, areaObj, al::getTrans(this));
-
-                sead::Vector3f frontDir;
-                al::calcFrontDir(&frontDir, this);
-                uVar1 = !al::isNear(frontDir.dot(lockDir), 1.0f, 0.1f);
-            }
-        }
-
-        al::startVisAnimAndSetFrameAndStop(this, "Type", uVar1);
-    }
     if (mMtxConnector)
         al::attachMtxConnectorToCollision(mMtxConnector, this, false);
 }
@@ -277,16 +165,16 @@ void DokanMaze::attackSensor(al::HitSensor* self, al::HitSensor* other) {
     }
 }
 
-bool DokanMaze::receiveMsg(const al::SensorMsg* message, al::HitSensor* other, al::HitSensor* self) {
-    if ((al::isMsgPlayerDisregard(message) && mInfo->type == DokanType::Dokan2D) ||
-        rs::isMsgPlayerDisregardHomingAttack(message))
+bool DokanMaze::receiveMsg(const al::SensorMsg* message, al::HitSensor* other,
+                           al::HitSensor* self) {
+    if (rs::isMsgPlayerDisregardHomingAttack(message))
         return true;
 
     if (al::isMsgPlayerDisregard(message))
-        return !al::isSensorName(self, "LookTarget");
+        return !al::isSensorName(self, "LookTarget") || !mIs165;
 
     if (rs::isMsgPlayerLookAtPosition(message)) {
-        if (al::isSensorName(self, "LookTarget")) {
+        if (al::isSensorName(self, "LookTarget") && mIs165) {
             rs::setMsgPlayerLookAtPosition(message, al::getSensorPos(this, "LookTarget"));
             return true;
         }
@@ -299,20 +187,20 @@ bool DokanMaze::receiveMsg(const al::SensorMsg* message, al::HitSensor* other, a
     if (al::isMsgAskSafetyPoint(message))
         return true;
 
-    if (mIsCannotIn || al::isNerve(this, &NrvDokan.Disappear) || mInfo->isExitOnly)
+    if (mIsCannotIn || al::isNerve(this, &NrvDokanMaze.Disappear) || mInfo->isExitOnly || mIsExitOnly)
         return false;
 
     if (al::isMsgPlayerFloorTouch(message) && mInfo->type2 == DokanType::Dokan) {
         mIsTutorial = true;
-        if (mInfo->isSpecial() && !rs::isPlayer2D(this))
+        if (mInfo->type == DokanType::DokanCrack)
             return false;
 
         if (mInfo->type2 != DokanType::Dokan || mPuppetController->getPlayerPuppet())
             return false;
 
-        if (!al::isNerve(this, &NrvDokan.ReadyBind) &&
-            !al::isNerve(this, &NrvDokan.WaitDisappear) && !al::isNerve(this, &NrvDokan.Out)) {
-            al::setNerve(this, &NrvDokan.ReadyBind);
+        if (!al::isNerve(this, &NrvDokanMaze.ReadyBind) &&
+            !al::isNerve(this, &NrvDokanMaze.WaitDisappear) && !al::isNerve(this, &NrvDokanMaze.Out)) {
+            al::setNerve(this, &NrvDokanMaze.ReadyBind);
             return true;
         }
 
@@ -325,7 +213,7 @@ bool DokanMaze::receiveMsg(const al::SensorMsg* message, al::HitSensor* other, a
     }
 
     if (al::isMsgBindStart(message)) {
-        if (mInfo->type2 == DokanType::Dokan && !al::isNerve(this, &NrvDokan.ReadyBind))
+        if (mInfo->type2 == DokanType::Dokan && !al::isNerve(this, &NrvDokanMaze.ReadyBind))
             return false;
 
         if (mIs162 || mIs163)
@@ -341,13 +229,13 @@ bool DokanMaze::receiveMsg(const al::SensorMsg* message, al::HitSensor* other, a
                                      mDestinationDokan->getInfo(), mIs160 || mIs161,
                                      mIs162 || mIs163);
         al::invalidateClipping(this);
-        al::setNerve(this, &NrvDokan.In);
+        al::setNerve(this, &NrvDokanMaze.In);
         return true;
     }
 
     if (al::isMsgBindCancel(message)) {
         mPuppetController->cancelBind();
-        al::setNerve(this, &NrvDokan.Wait);
+        al::setNerve(this, &NrvDokanMaze.Wait);
         return true;
     }
 
@@ -367,11 +255,12 @@ void DokanMaze::startAppear() {
     if (al::isExistShadowMask(this, "遮蔽影"))
         al::hideShadowMask(this, "遮蔽影");
 
+    mIs164 = false;
     al::setNerve(this, &Appear);
 }
 
 void DokanMaze::startDisappear() {
-    al::setNerve(this, &NrvDokan.Disappear);
+    al::setNerve(this, &NrvDokanMaze.Disappear);
 }
 
 void DokanMaze::tryStartObjectCamera() {
@@ -396,6 +285,14 @@ bool DokanMaze::isEndKeyMoveCamera() const {
     return al::isDead(getKeyMoveCamera());
 }
 
+bool DokanMaze::isAppearStart() {
+    return al::isNerve(this, &Appear);
+}
+
+void DokanMaze::setIsExitOnly() {
+    mIsExitOnly = true;
+}
+
 void DokanMaze::exeWait() {
     mIs160 = mIs161;
     mIs161 = false;
@@ -415,7 +312,7 @@ void DokanMaze::exeReadyBind() {
     if (mInfo->type == DokanType::Dokan)
         rs::tryCloseObjectTutorial(this, "Dokan");
 
-    al::setNerve(this, &NrvDokan.Wait);
+    al::setNerve(this, &NrvDokanMaze.Wait);
 }
 
 void DokanMaze::exeIn() {
@@ -429,7 +326,7 @@ void DokanMaze::exeIn() {
         al::invalidateEndEntranceCamera(this);
 
     if (tryStartKeyMoveCamera()) {
-        al::setNerve(this, &NrvDokan.WaitCameraKeyMove);
+        al::setNerve(this, &NrvDokanMaze.WaitCameraKeyMove);
         return;
     }
 
@@ -441,19 +338,15 @@ void DokanMaze::exeIn() {
         al::requestCancelCameraInterpole(this, 0);
 
     mDestinationDokan->tryStartObjectCamera();
-    al::setNerve(this, &NrvDokan.WaitCameraInterpolate);
+    al::setNerve(this, &NrvDokanMaze.WaitCameraInterpolate);
 }
 
 void DokanMaze::exeWaitCameraInterpolate() {
     if (al::isActiveCameraInterpole(this, 0))
         return;
 
-    if (mDestinationDokan->getInfo()->isExitOnly && !mDestinationDokan->getInfo()->isSpecial()) {
-        mDestinationDokan->startAppear();
-        al::setNerve(this, &NrvDokan.WaitAppear);
-    } else {
-        al::setNerve(this, &NrvDokan.Out);
-    }
+    mDestinationDokan->startAppear();
+    al::setNerve(this, &WaitAppear);
 }
 
 void DokanMaze::exeWaitCameraKeyMove() {
@@ -463,19 +356,14 @@ void DokanMaze::exeWaitCameraKeyMove() {
     if (isEndKeyMoveCamera()) {
         mPuppetController->warp();
         mDestinationDokan->tryStartObjectCamera();
-
-        if (mDestinationDokan->getInfo()->isExitOnly && !mDestinationDokan->getInfo()->isSpecial()) {
-            mDestinationDokan->startAppear();
-            al::setNerve(this, &NrvDokan.WaitAppear);
-        } else {
-            al::setNerve(this, &NrvDokan.Out);
-        }
+        mDestinationDokan->startAppear();
+        al::setNerve(this, &WaitAppear);
     }
 }
 
 void DokanMaze::exeWaitAppear() {
     if (al::isGreaterEqualStep(this, 50))
-        al::setNerve(this, &NrvDokan.Out);
+        al::setNerve(this, &NrvDokanMaze.Out);
 }
 
 void DokanMaze::exeOut() {
@@ -487,20 +375,9 @@ void DokanMaze::exeOut() {
     mIs160 = mIs161;
     mIs161 = false;
 
-    if (!mPuppetController->get_a1())
-        return;
-
-    al::tryOffStageSwitch(mDestinationDokan, "SwitchOutOn");
-    if (mDestinationDokan->getInfo()->isExitOnly && !mDestinationDokan->getInfo()->isSpecial()) {
-        al::setNerve(this, &NrvDokan.WaitDisappear);
-        return;
-    }
-
-    if (al::isGreaterEqualStep(this, mInfo->isMoon ? 120 : 85)) {
-        al::validateClipping(this);
-        mDestinationDokan->tryEndObjectCamera();
-        al::validateEndEntranceCamera(this);
-        al::setNerve(this, &NrvDokan.Wait);
+    if (mPuppetController->get_a1()) {
+        al::tryOffStageSwitch(mDestinationDokan, "SwitchOutOn");
+        al::setNerve(this, &NrvDokanMaze.WaitDisappear);
     }
 }
 
@@ -509,14 +386,14 @@ void DokanMaze::exeWaitDisappear() {
         return;
 
     if (al::isStep(this, 30))
-        al::setNerve(mDestinationDokan, &NrvDokan.Disappear);
+        al::setNerve(mDestinationDokan, &NrvDokanMaze.Disappear);
 
     if (mDestinationDokan->isUseStartCamera() && al::isLessStep(this, mInfo->isMoon ? 120 : 85))
         return;
 
     al::validateEndEntranceCamera(this);
-    al::validateClipping(this);
-    al::setNerve(this, &NrvDokan.Wait);
+    mIs164 = true;
+    al::setNerve(this, &NrvDokanMaze.Wait);
 }
 
 void DokanMaze::exeAppear() {
@@ -539,10 +416,8 @@ void DokanMaze::exeAppear() {
         }
     }
 
-    if (al::isActionEnd(this)) {
-        al::validateClipping(this);
-        al::setNerve(this, &NrvDokan.Wait);
-    }
+    if (al::isActionEnd(this))
+        al::setNerve(this, &NrvDokanMaze.Wait);
 }
 
 void DokanMaze::exeDisappear() {

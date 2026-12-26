@@ -110,16 +110,16 @@ void Dokan::init(const al::ActorInitInfo& info) {
                     DokanType::Dokan2D :
                     DokanType::Dokan;
 
-        if (mDestinationDokan)
-            if (dstType == DokanType::Dokan &&
-                mDestinationDokan->getInfo()->type != DokanType::Dokan2D)
-                al::initActorWithArchiveName(this, info, "DokanChange2D", nullptr);
-            else
+        if (mDestinationDokan) {
+            if (mDestinationDokan->getInfo()->type != DokanType::Dokan2D && dstType == DokanType::Dokan)
                 al::initMapPartsActor(this, info, nullptr);
-        else if (dstType == DokanType::Dokan)
+            else
+                al::initActorWithArchiveName(this, info, "DokanChange2D", nullptr);
+        } else if (dstType == DokanType::Dokan) {
             al::initMapPartsActor(this, info, nullptr);
-        else
+        } else {
             al::initActorWithArchiveName(this, info, "DokanChange2D", nullptr);
+        }
     } else {
         al::initMapPartsActor(this, info, nullptr);
     }

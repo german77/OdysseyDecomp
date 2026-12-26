@@ -65816,7 +65816,7 @@ MapObj/Dokan.o:
   - offset: 0x256df4
     size: 1324
     label: _ZN5Dokan4initERKN2al13ActorInitInfoE
-    status: NonMatchingMajor
+    status: Matching
   - offset: 0x257320
     size: 680
     label: _ZN5Dokan18initAfterPlacementEv
@@ -66070,11 +66070,11 @@ MapObj/DokanMaze.o:
   - offset: 0x2595b4
     size: 564
     label: _ZN9DokanMaze4initERKN2al13ActorInitInfoE
-    status: NonMatchingMajor
+    status: Matching
   - offset: 0x2597e8
     size: 28
     label: _ZN9DokanMaze18initAfterPlacementEv
-    status: NonMatchingMajor
+    status: Matching
   - offset: 0x259804
     size: 60
     label: _ZN9DokanMaze6appearEv
@@ -66098,11 +66098,11 @@ MapObj/DokanMaze.o:
   - offset: 0x259b20
     size: 788
     label: _ZN9DokanMaze10receiveMsgEPKN2al9SensorMsgEPNS0_9HitSensorES5_
-    status: NonMatchingMajor
+    status: Matching
   - offset: 0x259e34
     size: 168
     label: _ZN9DokanMaze11startAppearEv
-    status: NonMatchingMajor
+    status: Matching
   - offset: 0x259edc
     size: 16
     label: _ZN9DokanMaze14startDisappearEv
@@ -66138,11 +66138,11 @@ MapObj/DokanMaze.o:
   - offset: 0x25a168
     size: 76
     label: _ZN9DokanMaze24exeWaitCameraInterpolateEv
-    status: NonMatchingMajor
+    status: Matching
   - offset: 0x25a1b4
     size: 148
     label: _ZN9DokanMaze20exeWaitCameraKeyMoveEv
-    status: NonMatchingMajor
+    status: Matching
   - offset: 0x25a248
     size: 68
     label: _ZN9DokanMaze13exeWaitAppearEv
@@ -66150,11 +66150,11 @@ MapObj/DokanMaze.o:
   - offset: 0x25a28c
     size: 152
     label: _ZN9DokanMaze6exeOutEv
-    status: NonMatchingMajor
+    status: Matching
   - offset: 0x25a324
     size: 168
     label: _ZN9DokanMaze16exeWaitDisappearEv
-    status: NonMatchingMajor
+    status: Matching
   - offset: 0x25a3cc
     size: 300
     label: _ZN9DokanMaze9exeAppearEv
@@ -66166,11 +66166,11 @@ MapObj/DokanMaze.o:
   - offset: 0x25a6f8
     size: 12
     label: _ZN9DokanMaze13isAppearStartEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x25a704
     size: 12
     label: _ZN9DokanMaze13setIsExitOnlyEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x25a710
     size: 8
     label: _ZNK9DokanMaze23getActorDimensionKeeperEv
@@ -66184,52 +66184,52 @@ MapObj/DokanMaze.o:
   - offset: 0x25a720
     size: 8
     label: _ZNK12_GLOBAL__N_121DokanMazeNrvReadyBind7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: Matching
     guess: true
   - offset: 0x25a728
     size: 8
     label: _ZNK12_GLOBAL__N_121DokanMazeNrvDisappear7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: Matching
     guess: true
   - offset: 0x25a730
     size: 8
     label: _ZNK12_GLOBAL__N_125DokanMazeNrvWaitDisappear7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: Matching
     guess: true
   - offset: 0x25a738
     size: 156
     label: _ZNK12_GLOBAL__N_115DokanMazeNrvOut7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: Matching
     guess: true
   - offset: 0x25a7d4
     size: 8
     label: _ZNK12_GLOBAL__N_114DokanMazeNrvIn7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: Matching
     guess: true
   - offset: 0x25a7dc
     size: 20
     label: _ZNK12_GLOBAL__N_116DokanMazeNrvWait7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: Matching
     guess: true
   - offset: 0x25a7f0
     size: 8
     label: _ZNK12_GLOBAL__N_118DokanMazeNrvAppear7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: Matching
     guess: true
   - offset: 0x25a7f8
     size: 8
     label: _ZNK12_GLOBAL__N_129DokanMazeNrvWaitCameraKeyMove7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: Matching
     guess: true
   - offset: 0x25a800
     size: 76
     label: _ZNK12_GLOBAL__N_133DokanMazeNrvWaitCameraInterpolate7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: Matching
     guess: true
   - offset: 0x25a84c
     size: 72
     label: _ZNK12_GLOBAL__N_122DokanMazeNrvWaitAppear7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: Matching
     guess: true
 MapObj/DokanMazeDirector.o:
   '.text':
