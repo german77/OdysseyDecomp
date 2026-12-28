@@ -66236,48 +66236,48 @@ MapObj/DokanMazeDirector.o:
   - offset: 0x25a894
     size: 144
     label: _ZN17DokanMazeDirectorC2EPKc
-    status: NotDecompiled
+    status: Matching
   - offset: 0x25a924
     size: 156
     label: _ZN17DokanMazeDirectorC1EPKc
-    status: NotDecompiled
+    status: Matching
   - offset: 0x25a9c0
     size: 692
     label: _ZN17DokanMazeDirector4initERKN2al13ActorInitInfoE
-    status: NotDecompiled
+    status: Matching
   - offset: 0x25ac74
     size: 672
     label: _ZN17DokanMazeDirector9initLevelERKN2al13ActorInitInfoEP9DokanMaze
-    status: NotDecompiled
+    status: Matching
   - offset: 0x25af14
     size: 8
     label: _ZN17DokanMazeDirector13getStartDokanEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x25af1c
     size: 388
     label: _ZN17DokanMazeDirector7exeWaitEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x25b0a0
     size: 156
     label: _ZN17DokanMazeDirector9setRandomEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x25b13c
     size: 16
     label: _ZN17DokanMazeDirector7setMissEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x25b14c
     size: 160
     label: _ZN17DokanMazeDirector10exeInLevelEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x25b1ec
     size: 160
     label: _ZNK12_GLOBAL__N_127DokanMazeDirectorNrvInLevel7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: Matching
     guess: true
   - offset: 0x25b28c
     size: 8
     label: _ZNK12_GLOBAL__N_124DokanMazeDirectorNrvWait7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: Matching
     guess: true
 MapObj/DokanPuppetController.o:
   '.text':

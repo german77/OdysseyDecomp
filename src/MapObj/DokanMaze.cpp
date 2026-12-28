@@ -322,7 +322,7 @@ void DokanMaze::exeIn() {
     if (!mPuppetController->get_a0())
         return;
 
-    if (mDestinationDokan->mIsUseStartCamera)
+    if (mDestinationDokan->isUseStartCamera())
         al::invalidateEndEntranceCamera(this);
 
     if (tryStartKeyMoveCamera()) {
@@ -424,7 +424,7 @@ void DokanMaze::exeDisappear() {
     if (al::isFirstStep(this)) {
         al::startAction(this, "Disappear");
         if (al::isExistShadowMask(this, "Body")) {
-            sead::Vector3f size;
+            sead::Vector3f size=mShadowMask;
             size.x = mShadowMask.x;
             size.y = mShadowMask.y;
             size.z = mShadowMask.z;
@@ -436,8 +436,9 @@ void DokanMaze::exeDisappear() {
     if (al::isGreaterEqualStep(this, 27)) {
         f32 scale = (al::getNerveStep(this) - 27) / -13.0f + 1.0f;
         if (al::isExistShadowMask(this, "Body")) {
-            sead::Vector3f size = mShadowMask;
+            sead::Vector3f size ;
             size.x = mShadowMask.x * scale;
+            size.y = mShadowMask.y;
             size.z = mShadowMask.z * scale;
             al::setShadowMaskSize(this, "Body", size);
         }

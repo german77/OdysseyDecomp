@@ -55,9 +55,15 @@ public:
 
     ActorDimensionKeeper* getActorDimensionKeeper() const override { return mDimensionKeeper; }
 
+    void setDestinationDokan(DokanMaze* dstDokan) { mDestinationDokan = dstDokan; }
+
     DokanInfo* getInfo() const { return mInfo; }
 
     bool isUseStartCamera() const { return mIsUseStartCamera; }
+
+    bool get164() const { return mIs164; }
+
+    void set165(bool value) { mIs165 = value; }
 
     al::KeyMoveCameraObj* getKeyMoveCamera() const {
         if (mKeyMoveCameraObj)
@@ -81,13 +87,13 @@ private:
     bool mIsTutorial = false;
     bool mIsCannotIn = false;
     bool mIsUseStartCamera = false;
-    bool mIs160= false;
-    bool mIs161= false;
-    bool mIs162= false;
-    bool mIs163= false;
-    bool mIs164= false;
-    bool mIs165= false;
-    bool mIsExitOnly= false;
+    bool mIs160 = false;
+    bool mIs161 = false;
+    bool mIs162 = false;
+    bool mIs163 = false;
+    bool mIs164 = false;
+    bool mIs165 = false;
+    bool mIsExitOnly = false;
 };
 
 static_assert(sizeof(DokanMaze) == 0x168);
