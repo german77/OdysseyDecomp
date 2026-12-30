@@ -16,10 +16,10 @@
 #include "Util/ItemUtil.h"
 
 namespace {
-NERVE_IMPL(DokanMazeDirector, Wait);
-NERVE_IMPL(DokanMazeDirector, InLevel);
+NERVE_IMPL(DokanMazeDirector, Wait)
+NERVE_IMPL(DokanMazeDirector, InLevel)
 
-NERVES_MAKE_NOSTRUCT(DokanMazeDirector, Wait, InLevel);
+NERVES_MAKE_NOSTRUCT(DokanMazeDirector, Wait, InLevel)
 }  // namespace
 
 DokanMazeDirector::DokanMazeDirector(const char* name) : al::LiveActor(name) {}

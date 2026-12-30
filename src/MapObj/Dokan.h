@@ -25,22 +25,29 @@ enum class DokanType {
     DokanCrack,
 };
 
+enum class DokanOrientation {
+    Up,
+    Side,
+    UpsideDown,
+};
+
 struct DokanInfo {
     DokanInfo(al::LiveActor* parent_, const al::ActorInitInfo& info);
 
-    bool isSpecial2() { return type2 == DokanType::Dokan || type2 == DokanType::DokanCrack; }
+    bool isVertical() const {
+        return orientation == DokanOrientation::Up || orientation == DokanOrientation::UpsideDown;
+    }
 
-    bool isSpecial() { return type == DokanType::Dokan2D || type == DokanType::DokanCrack; }
-
+    bool isSpecial() const { return type == DokanType::Dokan2D || type == DokanType::DokanCrack; }
 
     al::LiveActor* parent;
-    DokanType type2=DokanType::Dokan;
-    DokanType type=DokanType::Dokan;
-    DokanType type3=DokanType::Dokan;
-    bool isExitOnly=false;
-    bool c=false;
-    bool isMoon=false;
-    bool isInvalid=false;
+    DokanOrientation orientation = DokanOrientation::Up;
+    DokanType type = DokanType::Dokan;
+    DokanType type3 = DokanType::Dokan;
+    bool isExitOnly = false;
+    bool c = false;
+    bool isMoon = false;
+    bool isInvalid = false;
 };
 
 static_assert(sizeof(DokanInfo) == 0x18);
@@ -95,7 +102,7 @@ private:
     DokanInfo* mInfo = nullptr;
     DokanPuppetController* mPuppetController = nullptr;
     ActorDimensionKeeper* mDimensionKeeper = nullptr;
-    al::CameraTicket* mObjectCamera = nullptr;
+    al::CameraTicket* mEntraceCamera = nullptr;
     al::MtxConnector* mMtxConnector = nullptr;
     al::KeyMoveCameraObj* mKeyMoveCameraObj = nullptr;
     al::CollisionObj* mCollisionObj = nullptr;

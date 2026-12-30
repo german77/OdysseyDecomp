@@ -30,20 +30,20 @@
 #include "Util/SensorMsgFunction.h"
 
 namespace {
-NERVE_IMPL(DokanMaze, Wait);
-NERVE_IMPL(DokanMaze, ReadyBind);
-NERVE_IMPL(DokanMaze, In);
-NERVE_IMPL(DokanMaze, WaitCameraInterpolate);
-NERVE_IMPL(DokanMaze, WaitCameraKeyMove);
-NERVE_IMPL(DokanMaze, WaitAppear);
-NERVE_IMPL(DokanMaze, Out);
-NERVE_IMPL(DokanMaze, WaitDisappear);
-NERVE_IMPL(DokanMaze, Appear);
-NERVE_IMPL(DokanMaze, Disappear);
+NERVE_IMPL(DokanMaze, Wait)
+NERVE_IMPL(DokanMaze, ReadyBind)
+NERVE_IMPL(DokanMaze, In)
+NERVE_IMPL(DokanMaze, WaitCameraInterpolate)
+NERVE_IMPL(DokanMaze, WaitCameraKeyMove)
+NERVE_IMPL(DokanMaze, WaitAppear)
+NERVE_IMPL(DokanMaze, Out)
+NERVE_IMPL(DokanMaze, WaitDisappear)
+NERVE_IMPL(DokanMaze, Appear)
+NERVE_IMPL(DokanMaze, Disappear)
 
-NERVES_MAKE_NOSTRUCT(DokanMaze, Appear, WaitAppear);
+NERVES_MAKE_NOSTRUCT(DokanMaze, Appear, WaitAppear)
 NERVES_MAKE_STRUCT(DokanMaze, ReadyBind, Disappear, WaitDisappear, Out, In, Wait, WaitCameraKeyMove,
-                   WaitCameraInterpolate);
+                   WaitCameraInterpolate)
 }  // namespace
 
 DokanMaze::DokanMaze(const char* name) : al::LiveActor(name) {}
@@ -52,7 +52,7 @@ void DokanMaze::init(const al::ActorInitInfo& info) {
     al::initActorWithArchiveName(this, info, "Dokan", nullptr);
     mInfo = new DokanInfo(this, info);
     mIsUseStartCamera = true;
-    mObjectCamera = al::initEntranceCamera(this, al::getPlacementInfo(info), nullptr);
+    mEntraceCamera = al::initEntranceCamera(this, al::getPlacementInfo(info), nullptr);
     al::initNerve(this, &NrvDokanMaze.ReadyBind, 0);
     mMtxConnector = al::tryCreateMtxConnector(this, info);
     mKeyMoveCameraObj = al::tryCreateLinksKeyMoveCameraObj(info, "KeyMoveCameraObj");
@@ -135,7 +135,7 @@ void DokanMaze::attackSensor(al::HitSensor* self, al::HitSensor* other) {
     if (mInfo->isInvalid)
         return;
 
-    if (mInfo->type == DokanType::Dokan && mInfo->type2 == DokanType::Dokan2D &&
+    if (mInfo->type == DokanType::Dokan && mInfo->orientation == DokanOrientation::Side &&
         rs::isPlayerHack(this)) {
         sead::Vector3f frontDir = {0.0f, 0.0f, 0.0f};
         sead::Vector3f velocity = {0.0f, 0.0f, 0.0f};
@@ -157,7 +157,7 @@ void DokanMaze::attackSensor(al::HitSensor* self, al::HitSensor* other) {
         }
     }
 
-    if (mInfo->type == DokanType::Dokan && mInfo->type2 == DokanType::Dokan &&
+    if (mInfo->type == DokanType::Dokan && mInfo->orientation == DokanOrientation::Up &&
         rs::isPlayerHack(this) && rs::isPlayerInputHoldSquat(this) &&
         rs::sendMsgCancelHackByDokan(other, self)) {
         rs::requestBindPlayer(this, al::getHitSensor(this, "Bind"));
@@ -187,19 +187,21 @@ bool DokanMaze::receiveMsg(const al::SensorMsg* message, al::HitSensor* other,
     if (al::isMsgAskSafetyPoint(message))
         return true;
 
-    if (mIsCannotIn || al::isNerve(this, &NrvDokanMaze.Disappear) || mInfo->isExitOnly || mIsExitOnly)
+    if (mIsCannotIn || al::isNerve(this, &NrvDokanMaze.Disappear) || mInfo->isExitOnly ||
+        mIsExitOnly)
         return false;
 
-    if (al::isMsgPlayerFloorTouch(message) && mInfo->type2 == DokanType::Dokan) {
+    if (al::isMsgPlayerFloorTouch(message) && mInfo->orientation == DokanOrientation::Up) {
         mIsTutorial = true;
         if (mInfo->type == DokanType::DokanCrack)
             return false;
 
-        if (mInfo->type2 != DokanType::Dokan || mPuppetController->getPlayerPuppet())
+        if (mInfo->orientation != DokanOrientation::Up || mPuppetController->getPlayerPuppet())
             return false;
 
         if (!al::isNerve(this, &NrvDokanMaze.ReadyBind) &&
-            !al::isNerve(this, &NrvDokanMaze.WaitDisappear) && !al::isNerve(this, &NrvDokanMaze.Out)) {
+            !al::isNerve(this, &NrvDokanMaze.WaitDisappear) &&
+            !al::isNerve(this, &NrvDokanMaze.Out)) {
             al::setNerve(this, &NrvDokanMaze.ReadyBind);
             return true;
         }
@@ -213,7 +215,7 @@ bool DokanMaze::receiveMsg(const al::SensorMsg* message, al::HitSensor* other,
     }
 
     if (al::isMsgBindStart(message)) {
-        if (mInfo->type2 == DokanType::Dokan && !al::isNerve(this, &NrvDokanMaze.ReadyBind))
+        if (mInfo->orientation == DokanOrientation::Up && !al::isNerve(this, &NrvDokanMaze.ReadyBind))
             return false;
 
         if (mIs162 || mIs163)
@@ -264,13 +266,13 @@ void DokanMaze::startDisappear() {
 }
 
 void DokanMaze::tryStartObjectCamera() {
-    if (mObjectCamera)
-        al::startCamera(this, mObjectCamera, -1);
+    if (mEntraceCamera)
+        al::startCamera(this, mEntraceCamera, -1);
 }
 
 void DokanMaze::tryEndObjectCamera() {
-    if (mObjectCamera && !mIsUseStartCamera && al::isActiveCamera(mObjectCamera))
-        al::endCamera(this, mObjectCamera, -1, false);
+    if (mEntraceCamera && !mIsUseStartCamera && al::isActiveCamera(mEntraceCamera))
+        al::endCamera(this, mEntraceCamera, -1, false);
 }
 
 bool DokanMaze::tryStartKeyMoveCamera() {
@@ -316,8 +318,8 @@ void DokanMaze::exeReadyBind() {
 }
 
 void DokanMaze::exeIn() {
-    if (mIsUseStartCamera && al::isActiveCamera(mObjectCamera))
-        al::endCamera(this, mObjectCamera, -1, false);
+    if (mIsUseStartCamera && al::isActiveCamera(mEntraceCamera))
+        al::endCamera(this, mEntraceCamera, -1, false);
 
     if (!mPuppetController->get_a0())
         return;
@@ -404,7 +406,7 @@ void DokanMaze::exeAppear() {
     }
 
     if (al::isGreaterEqualStep(this, 15) && al::isLessEqualStep(this, 28)) {
-        if (al::isExistShadowMask(this, "Body") && mInfo->type2 == DokanType::Dokan)
+        if (al::isExistShadowMask(this, "Body") && mInfo->orientation == DokanOrientation::Up)
             al::showShadowMask(this, "Body");
 
         f32 scale = (al::getNerveStep(this) - 15) / 13.0f;
@@ -424,26 +426,26 @@ void DokanMaze::exeDisappear() {
     if (al::isFirstStep(this)) {
         al::startAction(this, "Disappear");
         if (al::isExistShadowMask(this, "Body")) {
-            sead::Vector3f size=mShadowMask;
+            sead::Vector3f size = mShadowMask;
             size.x = mShadowMask.x;
             size.y = mShadowMask.y;
             size.z = mShadowMask.z;
             al::setShadowMaskSize(this, "Body", size);
         }
-        if (al::isExistShadowMask(this, "Body") && mInfo->type2 == DokanType::Dokan)
+        if (al::isExistShadowMask(this, "Body") && mInfo->orientation == DokanOrientation::Up)
             al::showShadowMask(this, "Body");
     }
     if (al::isGreaterEqualStep(this, 27)) {
         f32 scale = (al::getNerveStep(this) - 27) / -13.0f + 1.0f;
         if (al::isExistShadowMask(this, "Body")) {
-            sead::Vector3f size ;
+            sead::Vector3f size;
             size.x = mShadowMask.x * scale;
             size.y = mShadowMask.y;
             size.z = mShadowMask.z * scale;
             al::setShadowMaskSize(this, "Body", size);
         }
     }
-    if (mInfo->type2 == DokanType::Dokan2D && al::isStep(this, 18) && mCollisionObj)
+    if (mInfo->orientation == DokanOrientation::Side && al::isStep(this, 18) && mCollisionObj)
         mCollisionObj->kill();
 
     if (al::isActionEnd(this))

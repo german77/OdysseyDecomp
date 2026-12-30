@@ -66062,11 +66062,11 @@ MapObj/DokanMaze.o:
   - offset: 0x259460
     size: 172
     label: _ZN9DokanMazeC2EPKc
-    status: NonMatchingMajor
+    status: Matching
   - offset: 0x25950c
     size: 168
     label: _ZN9DokanMazeC1EPKc
-    status: NonMatchingMajor
+    status: Matching
   - offset: 0x2595b4
     size: 564
     label: _ZN9DokanMaze4initERKN2al13ActorInitInfoE
@@ -66286,101 +66286,101 @@ MapObj/DokanPuppetController.o:
     label:
     - _ZN21DokanPuppetControllerC1EPN2al9LiveActorE
     - _ZN21DokanPuppetControllerC2EPN2al9LiveActorE
-    status: NotDecompiled
+    status: Matching
   - offset: 0x25b2f0
     size: 1024
     label: _ZN21DokanPuppetController17judgeMsgBindStartEPN2al9HitSensorES2_PKNS0_9LiveActorEPK9DokanInfo
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x25b6f0
     size: 568
     label: _ZN21DokanPuppetController9startBindEPN2al9HitSensorES2_PKNS0_9LiveActorES5_PK9DokanInfoS8_bb
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x25b928
     size: 952
     label: _ZN21DokanPuppetController4warpEv
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x25bce0
     size: 400
     label: _ZN21DokanPuppetController13calcMoveMtxUpEv
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x25be70
     size: 400
     label: _ZN21DokanPuppetController15calcMoveMtxSideEv
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x25c000
     size: 440
     label: _ZN21DokanPuppetController21calcMoveMtxUpsideDownEv
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x25c1b8
     size: 12
     label: _ZN21DokanPuppetController3outEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x25c1c4
     size: 56
     label: _ZN21DokanPuppetController10cancelBindEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x25c1fc
     size: 4
     label: _ZN21DokanPuppetController7exeWaitEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x25c200
     size: 420
     label: _ZN21DokanPuppetController9exeMoveInEv
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x25c3a4
     size: 352
     label: _ZN21DokanPuppetController5exeInEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x25c504
     size: 692
     label: _ZN21DokanPuppetController11exeDirectInEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x25c7b8
     size: 1000
     label: _ZN21DokanPuppetController6exeOutEv
-    status: NotDecompiled
+    status: NonMatchingMajor
   - offset: 0x25cba0
     size: 480
     label: _ZN21DokanPuppetController11exeOnlyWarpEv
-    status: NotDecompiled
+    status: Matching
   - offset: 0x25cd80
     size: 500
-    label: ''
-    status: NotDecompiled
+    label: _ZL15calcOrientationPN4sead7Vector3IfEES2_S2_PKN2al9LiveActorE16DokanOrientation
+    status: NonMatchingMajor
   - offset: 0x25cf74
     size: 36
     label: _ZN21DokanPuppetControllerD0Ev
-    status: NotDecompiled
+    status: Matching
     lazy: true
   - offset: 0x25cf98
     size: 4
     label: _ZNK12_GLOBAL__N_128DokanPuppetControllerNrvWait7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: Matching
     guess: true
   - offset: 0x25cf9c
     size: 8
     label: _ZNK12_GLOBAL__N_132DokanPuppetControllerNrvOnlyWarp7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: Matching
     guess: true
   - offset: 0x25cfa4
     size: 8
     label: _ZNK12_GLOBAL__N_132DokanPuppetControllerNrvDirectIn7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: Matching
     guess: true
   - offset: 0x25cfac
     size: 8
     label: _ZNK12_GLOBAL__N_126DokanPuppetControllerNrvIn7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: Matching
     guess: true
   - offset: 0x25cfb4
     size: 8
     label: _ZNK12_GLOBAL__N_130DokanPuppetControllerNrvMoveIn7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: Matching
     guess: true
   - offset: 0x25cfbc
     size: 8
     label: _ZNK12_GLOBAL__N_127DokanPuppetControllerNrvOut7executeEPN2al11NerveKeeperE
-    status: NotDecompiled
+    status: Matching
     guess: true
 MapObj/DokanStageChange.o:
   '.text':

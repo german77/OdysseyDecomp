@@ -29,20 +29,20 @@
 #include "Util/SensorMsgFunction.h"
 
 namespace {
-NERVE_IMPL(Dokan, Wait);
-NERVE_IMPL(Dokan, ReadyBind);
-NERVE_IMPL(Dokan, In);
-NERVE_IMPL(Dokan, WaitCameraInterpolate);
-NERVE_IMPL(Dokan, WaitCameraKeyMove);
-NERVE_IMPL(Dokan, WaitAppear);
-NERVE_IMPL(Dokan, Out);
-NERVE_IMPL(Dokan, WaitDisappear);
-NERVE_IMPL(Dokan, Appear);
-NERVE_IMPL(Dokan, Disappear);
+NERVE_IMPL(Dokan, Wait)
+NERVE_IMPL(Dokan, ReadyBind)
+NERVE_IMPL(Dokan, In)
+NERVE_IMPL(Dokan, WaitCameraInterpolate)
+NERVE_IMPL(Dokan, WaitCameraKeyMove)
+NERVE_IMPL(Dokan, WaitAppear)
+NERVE_IMPL(Dokan, Out)
+NERVE_IMPL(Dokan, WaitDisappear)
+NERVE_IMPL(Dokan, Appear)
+NERVE_IMPL(Dokan, Disappear)
 
-NERVES_MAKE_NOSTRUCT(Dokan, Appear);
+NERVES_MAKE_NOSTRUCT(Dokan, Appear)
 NERVES_MAKE_STRUCT(Dokan, ReadyBind, Disappear, WaitDisappear, Out, In, Wait, WaitCameraKeyMove,
-                   WaitCameraInterpolate, WaitAppear);
+                   WaitCameraInterpolate, WaitAppear)
 }  // namespace
 
 DokanInfo::DokanInfo(al::LiveActor* dokan, const al::ActorInitInfo& info) : parent(dokan) {
@@ -65,11 +65,11 @@ DokanInfo::DokanInfo(al::LiveActor* dokan, const al::ActorInitInfo& info) : pare
         f32 dot = gravity.dot(upDir);
 
         if (al::isNear(dot, -1.0f))
-            type2 = DokanType::Dokan;
+            orientation = DokanOrientation::Up;
         else if (al::isNear(dot, 0.0f))
-            type2 = DokanType::Dokan2D;
+            orientation = DokanOrientation::Side;
         else if (al::isNear(dot, 1.0f))
-            type2 = DokanType::DokanCrack;
+            orientation = DokanOrientation::UpsideDown;
         break;
     }
     case DokanType::Dokan2D:
@@ -86,11 +86,11 @@ DokanInfo::DokanInfo(al::LiveActor* dokan, const al::ActorInitInfo& info) : pare
             f32 dot = upDir.dot(gravity);
 
             if (al::isNear(dot, -1.0f, 0.1f))
-                type2 = DokanType::Dokan;
+                orientation = DokanOrientation::Up;
             else if (al::isNear(dot, 0.0f, 0.1f))
-                type2 = DokanType::Dokan2D;
+                orientation = DokanOrientation::Side;
             else if (al::isNear(dot, 1.0f, 0.1f))
-                type2 = DokanType::DokanCrack;
+                orientation = DokanOrientation::UpsideDown;
         }
         break;
     }
@@ -143,10 +143,10 @@ void Dokan::init(const al::ActorInitInfo& info) {
     al::tryGetArg(&isUseStartCamera, info, "IsUseStartCamera");
 
     if (isUseObjectCamera) {
-        mObjectCamera = al::initObjectCamera(this, info, nullptr, nullptr);
+        mEntraceCamera = al::initObjectCamera(this, info, nullptr, nullptr);
     } else if (isUseStartCamera) {
         mIsUseStartCamera = true;
-        mObjectCamera = al::initEntranceCamera(this, al::getPlacementInfo(info), nullptr);
+        mEntraceCamera = al::initEntranceCamera(this, al::getPlacementInfo(info), nullptr);
     }
 
     al::initNerve(this, &NrvDokan.ReadyBind, 0);
@@ -233,7 +233,7 @@ void Dokan::initAfterPlacement() {
             if (al::isNearZero(up.dot(gravity2d), 0.1f))
                 up = -gravity2d;
 
-            if (mInfo->type2 == DokanType::Dokan2D) {
+            if (mInfo->orientation == DokanOrientation::Side) {
                 sead::Vector3f sideDir;
                 al::calcSideDir(&sideDir, this);
                 al::parallelizeVec(&sideDir, up, sideDir);
@@ -247,7 +247,7 @@ void Dokan::initAfterPlacement() {
                     uVar1 = al::isNear(upDir.dot(up), -1.0f, 0.1f);
             }
 
-            if (mInfo->isSpecial2() && rs::get2DAreaSurfaceDistance(areaObj) > 1.0f) {
+            if (mInfo->isVertical() && rs::get2DAreaSurfaceDistance(areaObj) > 1.0f) {
                 sead::Vector3f lockDir;
                 rs::calc2DAreaLockDir(&lockDir, areaObj, al::getTrans(this));
 
@@ -299,7 +299,7 @@ void Dokan::attackSensor(al::HitSensor* self, al::HitSensor* other) {
     if (mInfo->isInvalid)
         return;
 
-    if (mInfo->type == DokanType::Dokan && mInfo->type2 == DokanType::Dokan2D &&
+    if (mInfo->type == DokanType::Dokan && mInfo->orientation == DokanOrientation::Side &&
         rs::isPlayerHack(this)) {
         sead::Vector3f frontDir = {0.0f, 0.0f, 0.0f};
         sead::Vector3f velocity = {0.0f, 0.0f, 0.0f};
@@ -321,7 +321,7 @@ void Dokan::attackSensor(al::HitSensor* self, al::HitSensor* other) {
         }
     }
 
-    if (mInfo->type == DokanType::Dokan && mInfo->type2 == DokanType::Dokan &&
+    if (mInfo->type == DokanType::Dokan && mInfo->orientation == DokanOrientation::Up &&
         rs::isPlayerHack(this) && rs::isPlayerInputHoldSquat(this) &&
         rs::sendMsgCancelHackByDokan(other, self)) {
         rs::requestBindPlayer(this, al::getHitSensor(this, "Bind"));
@@ -354,12 +354,12 @@ bool Dokan::receiveMsg(const al::SensorMsg* message, al::HitSensor* other, al::H
     if (mIsCannotIn || al::isNerve(this, &NrvDokan.Disappear) || mInfo->isExitOnly)
         return false;
 
-    if (al::isMsgPlayerFloorTouch(message) && mInfo->type2 == DokanType::Dokan) {
+    if (al::isMsgPlayerFloorTouch(message) && mInfo->orientation == DokanOrientation::Up) {
         mIsTutorial = true;
         if (mInfo->isSpecial() && !rs::isPlayer2D(this))
             return false;
 
-        if (mInfo->type2 != DokanType::Dokan || mPuppetController->getPlayerPuppet())
+        if (mInfo->orientation != DokanOrientation::Up || mPuppetController->getPlayerPuppet())
             return false;
 
         if (!al::isNerve(this, &NrvDokan.ReadyBind) &&
@@ -377,7 +377,7 @@ bool Dokan::receiveMsg(const al::SensorMsg* message, al::HitSensor* other, al::H
     }
 
     if (al::isMsgBindStart(message)) {
-        if (mInfo->type2 == DokanType::Dokan && !al::isNerve(this, &NrvDokan.ReadyBind))
+        if (mInfo->orientation == DokanOrientation::Up && !al::isNerve(this, &NrvDokan.ReadyBind))
             return false;
 
         if (mIs162 || mIs163)
@@ -427,13 +427,13 @@ void Dokan::startDisappear() {
 }
 
 void Dokan::tryStartObjectCamera() {
-    if (mObjectCamera)
-        al::startCamera(this, mObjectCamera, -1);
+    if (mEntraceCamera)
+        al::startCamera(this, mEntraceCamera, -1);
 }
 
 void Dokan::tryEndObjectCamera() {
-    if (mObjectCamera && !mIsUseStartCamera && al::isActiveCamera(mObjectCamera))
-        al::endCamera(this, mObjectCamera, -1, false);
+    if (mEntraceCamera && !mIsUseStartCamera && al::isActiveCamera(mEntraceCamera))
+        al::endCamera(this, mEntraceCamera, -1, false);
 }
 
 bool Dokan::tryStartKeyMoveCamera() {
@@ -471,8 +471,8 @@ void Dokan::exeReadyBind() {
 }
 
 void Dokan::exeIn() {
-    if (mIsUseStartCamera && al::isActiveCamera(mObjectCamera))
-        al::endCamera(this, mObjectCamera, -1, false);
+    if (mIsUseStartCamera && al::isActiveCamera(mEntraceCamera))
+        al::endCamera(this, mEntraceCamera, -1, false);
 
     if (!mPuppetController->get_a0())
         return;
@@ -579,7 +579,7 @@ void Dokan::exeAppear() {
     }
 
     if (al::isGreaterEqualStep(this, 15) && al::isLessEqualStep(this, 28)) {
-        if (al::isExistShadowMask(this, "Body") && mInfo->type2 == DokanType::Dokan)
+        if (al::isExistShadowMask(this, "Body") && mInfo->orientation == DokanOrientation::Up)
             al::showShadowMask(this, "Body");
 
         f32 scale = (al::getNerveStep(this) - 15) / 13.0f;
@@ -607,7 +607,7 @@ void Dokan::exeDisappear() {
             size.z = mShadowMask.z;
             al::setShadowMaskSize(this, "Body", size);
         }
-        if (al::isExistShadowMask(this, "Body") && mInfo->type2 == DokanType::Dokan)
+        if (al::isExistShadowMask(this, "Body") && mInfo->orientation == DokanOrientation::Up)
             al::showShadowMask(this, "Body");
     }
     if (al::isGreaterEqualStep(this, 27)) {
@@ -619,7 +619,7 @@ void Dokan::exeDisappear() {
             al::setShadowMaskSize(this, "Body", size);
         }
     }
-    if (mInfo->type2 == DokanType::Dokan2D && al::isStep(this, 18) && mCollisionObj)
+    if (mInfo->orientation == DokanOrientation::Side && al::isStep(this, 18) && mCollisionObj)
         mCollisionObj->kill();
 
     if (al::isActionEnd(this))

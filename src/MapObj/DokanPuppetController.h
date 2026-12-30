@@ -10,7 +10,6 @@ class HitSensor;
 class LiveActor;
 }  // namespace al
 
-class Dokan;
 struct DokanInfo;
 class IUsePlayerPuppet;
 
@@ -43,17 +42,20 @@ public:
     bool get_a1() const { return _a1; }
 
 private:
-    IUsePlayerPuppet* mPlayerPuppet;
-    Dokan* mOriginDokan;
-    Dokan* mDestinationDokan;
-    DokanInfo* mOriginInfo;
-    DokanInfo* mDestinationInfo;
-    sead::Matrix34f _40;
-    sead::Matrix34f _70;
-    bool _a0;
-    bool _a1;
-    bool _a2;
-    bool _a3;
+    void updatePuppetAction_();
+
+    IUsePlayerPuppet* mPlayerPuppet = nullptr;
+    const al::LiveActor* mOriginDokan = nullptr;
+    const al::LiveActor* mDestinationDokan = nullptr;
+    const DokanInfo* mOriginInfo = nullptr;
+    const DokanInfo* mDestinationInfo = nullptr;
+    sead::Matrix34f mtx2;
+    sead::Matrix34f mtx;
+    bool _a0 = false;
+    bool _a1 = false;
+    bool mIsDirect = false;
+    bool _a3 = false;
+    bool mIsHome = false;
 };
 
 static_assert(sizeof(DokanPuppetController) == 0xa8);

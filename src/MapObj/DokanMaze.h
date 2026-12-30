@@ -78,7 +78,7 @@ private:
     DokanInfo* mInfo = nullptr;
     DokanPuppetController* mPuppetController = nullptr;
     ActorDimensionKeeper* mDimensionKeeper = nullptr;
-    al::CameraTicket* mObjectCamera = nullptr;
+    al::CameraTicket* mEntraceCamera = nullptr;
     al::MtxConnector* mMtxConnector = nullptr;
     al::KeyMoveCameraObj* mKeyMoveCameraObj = nullptr;
     al::CollisionObj* mCollisionObj = nullptr;
@@ -87,10 +87,10 @@ private:
     bool mIsTutorial = false;
     bool mIsCannotIn = false;
     bool mIsUseStartCamera = false;
-    bool mIs160 = false;
-    bool mIs161 = false;
-    bool mIs162 = false;
-    bool mIs163 = false;
+    bool mIs160;
+    bool mIs161;
+    bool mIs162;
+    bool mIs163;
     bool mIs164 = false;
     bool mIs165 = false;
     bool mIsExitOnly = false;
