@@ -11,10 +11,13 @@
 #include "Library/Nerve/NerveUtil.h"
 #include "Library/Se/SeFunction.h"
 
+#include "Library/LiveActor/ActorSensorUtil.h"
+#include "MapObj/CapMessageShowInfo.h"
 #include "MapObj/Dokan.h"
 #include "Util/AreaUtil.h"
 #include "Util/PlayerPuppetFunction.h"
 #include "Util/PlayerPuppetFunction2D3D.h"
+#include "Util/PlayerUtil.h"
 
 namespace {
 NERVE_IMPL(DokanPuppetController, Wait)
@@ -36,8 +39,146 @@ DokanPuppetController::DokanPuppetController(al::LiveActor* parent)
     initNerve(&NrvDokanPuppetController.Wait);
 }
 
-bool DokanPuppetController::judgeMsgBindStart(al::HitSensor*, al::HitSensor*, const al::LiveActor*,
-                                              const DokanInfo*) {}
+static void calcOrientation(sead::Vector3f* side, sead::Vector3f* up, sead::Vector3f* trans,
+                            const al::LiveActor* origin, DokanOrientation orientation) {
+    if (orientation == DokanOrientation::Side) {
+        al::calcUpDir(up, origin);
+        al::calcSideDir(side, origin);
+        sead::Vector3f gravity = {0.0f, 0.0f, 0.0f};
+        if (!rs::calc2DAreaGravity(&gravity, rs::tryFind2DAreaObj(origin, nullptr, nullptr),
+                                   al::getTrans(origin))) {
+            gravity = al::getGravity(origin);
+        }
+        if (side->dot(gravity) > 0.0f)
+            side->negate();
+        al::calcTransLocalOffset(trans, origin, {0.0f, 250.0f, 0.0f});
+        trans->x += gravity.x * 100.0f;
+        trans->y += gravity.y * 100.0f;
+        trans->z += gravity.z * 100.0f;
+        return;
+    }
+
+    al::calcUpDir(side, origin);
+    if (orientation == DokanOrientation::UpsideDown) {
+        side->negate();
+        al::calcSideDir(up, origin);
+        up->negate();
+        al::calcTransLocalOffset(trans, origin, {0.0f, 230.0f, 0.0f});
+    } else {
+        al::calcSideDir(up, origin);
+        al::calcTransLocalOffset(trans, origin, {0.0f, 200.0f, 0.0f});
+    }
+}
+
+static inline void calcMtx(sead::Matrix34f* mtx, IUsePlayerPuppet* puppet) {
+    sead::Vector3f frontDir = {0.0f, 0.0f, 0.0f};
+    sead::Vector3f upDir = {0.0f, 0.0f, 0.0f};
+    rs::calcPuppetFront(&frontDir, puppet);
+    rs::calcPuppetUp(&upDir, puppet);
+    al::makeMtxFrontUpPos(mtx, frontDir, upDir, rs::getPuppetTrans(puppet));
+}
+
+static inline void calcAndUpdatePuppetQuat(IUsePlayerPuppet* puppet, sead::Quatf* quat,
+                                           const sead::Vector3f& front, const sead::Vector3f& up) {
+    al::makeQuatFrontUp(quat, front, up);
+    rs::setPuppetQuat(puppet, *quat);
+}
+
+static inline void setPuppetOrientation(IUsePlayerPuppet* puppet, const sead::Vector3f& sider,
+                                        const sead::Vector3f& upper, const sead::Vector3f& transer,
+                                        const al::LiveActor* destinationDokan,
+                                        DokanOrientation orientation) {
+    sead::Quatf quat;
+    sead::Vector3f side = sider;
+    sead::Vector3f up = upper;
+    sead::Vector3f trans = transer;
+    calcOrientation(&side, &up, &trans, destinationDokan, orientation);
+    rs::setPuppetTrans(puppet, trans);
+    calcAndUpdatePuppetQuat(puppet, &quat, up, side);
+}
+
+bool DokanPuppetController::judgeMsgBindStart(al::HitSensor* other, al::HitSensor* self,
+                                              const al::LiveActor* dokan, const DokanInfo* info) {
+    if (mPlayerPuppet)
+        return false;
+    if (info->type3 == DokanType::Dokan2D)
+        return true;
+    if (!al::isSensorPlayer(other))
+        return false;
+
+    if (al::isNerve(this, &NrvDokanPuppetController.OnlyWarp))
+        return false;
+
+    al::LiveActor* sensorHost = al::getSensorHost(other);
+    if ((info->type == DokanType::Dokan2D) != rs::isPlayer2D(sensorHost))
+        return false;
+
+    if (info->isInvalid) {
+        rs::tryShowCapMsgWarpDisableInMiniGameDokan(dokan);
+        return false;
+    }
+
+    switch (info->orientation) {
+    case DokanOrientation::Up:
+        return rs::isPlayerInputHoldSquat(dokan);
+    case DokanOrientation::Side: {
+        sead::Vector3f frontDir = {0.0f, 0.0f, 0.0f};
+        sead::Vector3f upDir = {0.0f, 0.0f, 0.0f};
+        rs::calcPlayerFrontDir(&frontDir, sensorHost);
+        al::calcUpDir(&upDir, dokan);
+        if (info->type == DokanType::Dokan2D &&
+            !rs::isPlayerInputHoldEnterSideDokan2D(dokan, -upDir)) {
+            return false;
+        }
+
+        sead::Vector3f velocity = rs::getPlayerVelocity(sensorHost);
+        if (al::isNearZero(velocity))
+            return false;
+        al::parallelizeVec(&velocity, upDir, velocity);
+        if (al::isNearZero(velocity, 0.4f))
+            return false;
+        sead::Vector3f gravity = {0.0f, 0.0f, 0.0f};
+        if (info->type == DokanType::Dokan2D) {
+            if (!rs::calc2DAreaGravity(&gravity, rs::tryFind2DAreaObj(dokan, nullptr, nullptr),
+                                       al::getTrans(dokan))) {
+                gravity.set(al::getGravity(dokan));
+            }
+        } else {
+            gravity = -sead::Vector3f::ey;
+        }
+
+        sead::Vector3f distance;
+        distance.setSub(al::getTrans(sensorHost), al::getTrans(dokan));
+        al::tryNormalizeOrDirZ(&distance);
+        return frontDir.dot(upDir) < 0.0f && gravity.dot(distance) >= 0.0f;
+    }
+    default:
+        if (info->type == DokanType::Dokan2D) {
+            if (!rs::isPlayerInputHoldEnterUpperDokan2D(dokan))
+                return false;
+        }
+
+        sead::Vector3f gravity = {0.0f, 0.0f, 0.0f};
+        if (info->type == DokanType::Dokan2D) {
+            if (!rs::calc2DAreaGravity(&gravity, rs::tryFind2DAreaObj(dokan, nullptr, nullptr),
+                                       al::getTrans(dokan))) {
+                gravity.set(al::getGravity(dokan));
+            }
+        } else {
+            gravity = -sead::Vector3f::ey;
+        }
+
+        if (!al::isNearZeroOrLess(rs::getPlayerVelocity(sensorHost).dot(-gravity))) {
+            sead::Vector3f upDir;
+            sead::Vector3f dir;
+            al::calcUpDir(&upDir, dokan);
+            al::calcDirBetweenSensors(&dir, self, other);
+            if (al::calcAngleDegree(upDir, dir) < 20.0f)
+                return true;
+        }
+        return false;
+    }
+}
 
 void DokanPuppetController::startBind(al::HitSensor* other, al::HitSensor* self,
                                       const al::LiveActor* originDokan,
@@ -90,59 +231,22 @@ void DokanPuppetController::startBind(al::HitSensor* other, al::HitSensor* self,
     }
 
     rs::setPuppetVelocity(mPlayerPuppet, sead::Vector3f::zero);
-    if (_a3)
-        al::setNerve(this, &NrvDokanPuppetController.MoveIn);
-
-    sead::Quatf quat;
-    sead::Vector3f trans = mtx.getTranslation();
-    sead::Vector3f front = mtx.getBase(2);
-    sead::Vector3f up = mtx.getBase(1);
-    rs::setPuppetTrans(mPlayerPuppet, trans);
-
-    IUsePlayerPuppet* puppet2 = mPlayerPuppet;
-    al::makeQuatFrontUp(&quat, front, up);
-    rs::setPuppetQuat(puppet2, quat);
-    updatePuppetAction_();
-    al::setNerve(this, &NrvDokanPuppetController.In);
-}
-
-static void calcOrientation(sead::Vector3f* side, sead::Vector3f* up, sead::Vector3f* trans,
-                            const al::LiveActor* origin, DokanOrientation orientation) {
-    if (orientation == DokanOrientation::Side) {
-        al::calcUpDir(up, origin);
-        al::calcSideDir(side, origin);
-        sead::Vector3f gravity = {0.0f, 0.0f, 0.0f};
-        if (!rs::calc2DAreaGravity(&gravity, rs::tryFind2DAreaObj(origin, nullptr, nullptr),
-                                   al::getTrans(origin))) {
-            gravity = al::getGravity(origin);
-        }
-        if (side->dot(gravity) > 0.0f)
-            side->negate();
-        al::calcTransLocalOffset(trans, origin, {0.0f, 250.0f, 0.0f});
-        trans->x += gravity.x * 100.0f;
-        trans->y += gravity.y * 100.0f;
-        trans->z += gravity.z * 100.0f;
+    if (_a3) {
+        sead::Quatf quat;
+        sead::Vector3f trans;
+        sead::Vector3f front;
+        sead::Vector3f up;
+        mtx.getTranslation(trans);
+        mtx.getBase(front, 2);
+        mtx.getBase(up, 1);
+        rs::setPuppetTrans(mPlayerPuppet, trans);
+        calcAndUpdatePuppetQuat(mPlayerPuppet, &quat, front, up);
+        updatePuppetAction_();
+        al::setNerve(this, &NrvDokanPuppetController.In);
         return;
     }
 
-    al::calcUpDir(side, origin);
-    if (orientation == DokanOrientation::UpsideDown) {
-        side->negate();
-        al::calcSideDir(up, origin);
-        up->negate();
-        al::calcTransLocalOffset(trans, origin, {0.0f, 230.0f, 0.0f});
-    } else {
-        al::calcSideDir(up, origin);
-        al::calcTransLocalOffset(trans, origin, {0.0f, 200.0f, 0.0f});
-    }
-}
-
-static inline void calcMtx(sead::Matrix34f* mtx, IUsePlayerPuppet* puppet) {
-    sead::Vector3f frontDir = {0.0f, 0.0f, 0.0f};
-    sead::Vector3f upDir = {0.0f, 0.0f, 0.0f};
-    rs::calcPuppetFront(&frontDir, puppet);
-    rs::calcPuppetUp(&upDir, puppet);
-    al::makeMtxFrontUpPos(mtx, frontDir, upDir, rs::getPuppetTrans(puppet));
+    al::setNerve(this, &NrvDokanPuppetController.MoveIn);
 }
 
 void DokanPuppetController::warp() {
@@ -287,14 +391,14 @@ void DokanPuppetController::exeMoveIn() {
         f32 rate = al::calcNerveEaseOutRate(this, 12);
         al::blendMtx(&outMtx, mtx2, mtx, rate);
 
-        sead::Vector3f trans = outMtx.getTranslation();
-        sead::Vector3f front = outMtx.getBase(2);
-        sead::Vector3f up = outMtx.getBase(1);
+        sead::Vector3f trans;
+        sead::Vector3f front;
+        sead::Vector3f up;
+        outMtx.getTranslation(trans);
+        outMtx.getBase(front, 2);
+        outMtx.getBase(up, 1);
         rs::setPuppetTrans(mPlayerPuppet, trans);
-
-        IUsePlayerPuppet* puppet = mPlayerPuppet;
-        al::makeQuatFrontUp(&quat, front, up);
-        rs::setPuppetQuat(puppet, quat);
+        calcAndUpdatePuppetQuat(mPlayerPuppet, &quat, front, up);
     }
 
     if (al::isStep(this, 6))
@@ -415,15 +519,9 @@ void DokanPuppetController::exeDirectIn() {
 void DokanPuppetController::exeOut() {
     if (al::isFirstStep(this)) {
         if (mDestinationInfo->isSpecial()) {
-            IUsePlayerPuppet* puppet = mPlayerPuppet;
-            sead::Quatf quat;
-            sead::Vector3f side = {0.0f, 0.0f, 0.0f};
-            sead::Vector3f up = {0.0f, 0.0f, 0.0f};
-            sead::Vector3f trans = {0.0f, 0.0f, 0.0f};
-            calcOrientation(&side, &up, &trans, mDestinationDokan, mDestinationInfo->orientation);
-            rs::setPuppetTrans(puppet, trans);
-            al::makeQuatFrontUp(&quat, up, side);
-            rs::setPuppetQuat(puppet, quat);
+            setPuppetOrientation(mPlayerPuppet, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f},
+                                 {0.0f, 0.0f, 0.0f}, mDestinationDokan,
+                                 mDestinationInfo->orientation);
         }
         rs::showPuppet(mPlayerPuppet);
         rs::hidePuppetSilhouette(mPlayerPuppet);

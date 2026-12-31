@@ -66294,7 +66294,7 @@ MapObj/DokanPuppetController.o:
   - offset: 0x25b6f0
     size: 568
     label: _ZN21DokanPuppetController9startBindEPN2al9HitSensorES2_PKNS0_9LiveActorES5_PK9DokanInfoS8_bb
-    status: NonMatchingMajor
+    status: Matching
   - offset: 0x25b928
     size: 952
     label: _ZN21DokanPuppetController4warpEv
@@ -66326,7 +66326,7 @@ MapObj/DokanPuppetController.o:
   - offset: 0x25c200
     size: 420
     label: _ZN21DokanPuppetController9exeMoveInEv
-    status: NonMatchingMajor
+    status: Matching
   - offset: 0x25c3a4
     size: 352
     label: _ZN21DokanPuppetController5exeInEv
@@ -66338,7 +66338,7 @@ MapObj/DokanPuppetController.o:
   - offset: 0x25c7b8
     size: 1000
     label: _ZN21DokanPuppetController6exeOutEv
-    status: NonMatchingMajor
+    status: Matching
   - offset: 0x25cba0
     size: 480
     label: _ZN21DokanPuppetController11exeOnlyWarpEv

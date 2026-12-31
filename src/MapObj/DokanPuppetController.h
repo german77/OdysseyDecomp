@@ -17,7 +17,7 @@ class DokanPuppetController : public al::NerveStateBase {
 public:
     DokanPuppetController(al::LiveActor*);
 
-    bool judgeMsgBindStart(al::HitSensor*, al::HitSensor*, const al::LiveActor*, const DokanInfo*);
+    bool judgeMsgBindStart(al::HitSensor* other, al::HitSensor* self, const al::LiveActor* dokan, const DokanInfo* info);
     void startBind(al::HitSensor* other, al::HitSensor* self, const al::LiveActor* originDokan,
                    const al::LiveActor* destinationDokan, const DokanInfo* originInfo,
                    const DokanInfo* destinationInfo, bool, bool);
